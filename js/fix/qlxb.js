@@ -1,0 +1,648 @@
+// js/fix/qlxb.js - Diem chu y bo day, Ban giao ca, Giao viec, Quan ly nhan vien, Sidebar
+// File rieng, chi THEM chuc nang. Du lieu luu tren may (localStorage) va tu dong dong bo neu co qlxbUrl trong config.json
+(function qlxb() {
+  const SEED_HN = {"BM4O050":[["Q","Kiểm tra giắc tựa tay trước khi đóng ghế."],["Q","Dây đi qua khớp gập dễ bị kẹp — kiểm tra chiều dài dư."],["B","Nghe tiếng “tách” khi cắm giắc."]],"BM4O055":[["N","Giắc túi khí: không bấm cos lại, kiểm tra khóa giắc 100%."],["Q","Không để dây túi khí lẫn với dây loa / đèn."],["Q","Đối chiếu đúng FPNR BM4O055 và BM4O056 theo vị trí trái / phải."]],"BM4O060":[["Q","Kiểm tra chiều dây đèn cửa, tránh kéo căng khi đóng cửa."],["Q","Đối chiếu FPNR BM4O060 / BM4O061 đúng bên."],["B","Thử sáng đèn sau khi lắp."]],"BM4O070":[["Q","Dây PHUD mảnh — không kéo, không gập góc nhọn."],["Q","Kiểm tra giắc hiển thị trước khi lắp taplo."],["B","Bọc chống xước cho đầu giắc."]],"BM4O090":[["Q","Giắc cảm biến nhỏ — bấm cos đúng cữ, kiểm tra lực kéo."],["Q","Không để dây cảm biến chạm nguồn nhiệt."],["B","Dán nhãn nhánh cảm biến trước khi đóng gói."]],"BM4O110":[["Q","Kiểm tra cực + / − của loa, sai cực gây rè tiếng."],["Q","Giắc loa phải nghe tiếng “tách”."],["B","Dây loa không đi chung bó với dây nguồn lớn."]],"BM4O080":[["Q","Đối chiếu FPNR BM4O080 / BM4O081 theo vị trí."],["Q","Dây taplo nhiều nhánh — tách nhánh trước khi lắp."],["B","Kiểm tra bọc chống ồn trước khi đóng taplo."]],"BM4O120":[["Q","Dây cản trước đi ngoài khoang — kiểm tra bọc chống nước, chống mài."],["Q","Kiểm tra giắc cảm biến / đèn trên cản trước."],["B","Chiều dài dư vừa đủ để tháo cản khi bảo dưỡng."]],"BM4O130":[["Q","Kiểm tra bọc chống nước cho dây cản sau."],["Q","Giắc đèn / cảm biến cản sau phải khóa chắc."],["B","Không để dây chạm mép kim loại sắc."]],"BM4O240":[["Q","Bó dây frontend lớn — tách nhánh theo bản vẽ trước khi lắp."],["Q","Kiểm tra màu dây và chiều dài từng nhánh."],["B","Cố định bó dây, tránh cọ vào khung."]],"BM4O230":[["N","Kiểm tra giắc taplo: đủ pin, nghe tiếng “tách”, không cong chân."],["Q","Đối chiếu bảng màu dây theo rev mới — dây cùng tông dễ nhầm."],["Q","Đo chiều dài nhánh đồng hồ trước khi bọc."]],"BM4O360":[["Q","Dây trần xe dài — đo chiều dài, tránh dư dây gây võng trần."],["Q","Kiểm tra giắc đèn trần và loa trần theo từng FPNR BM4O360–BM4O367."],["B","Bọc chống ồn đúng vị trí trước khi đóng trần."]],"BM4O020":[["Q","Dây ghế sau đi qua khớp gập — kiểm tra không bị kẹp khi gập ghế."],["Q","Đối chiếu FPNR BM4O020 / BM4O021 đúng bên."],["B","Kiểm tra giắc sưởi ghế (nếu có) trước khi đóng gói."]],"BM4O030":[["Q","Dây ghế tài xế nhiều chức năng — tách nhánh chỉnh điện, sưởi, túi khí."],["N","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["N","Giắc túi khí ghế: kiểm tra khóa 100%, không bấm cos lại."]],"BM4O040":[["N","Đối chiếu FPNR BM4O040–BM4O043 với BOM BM4O340–BM4O351, tránh nhầm ghế tài."],["Q","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["B","Kiểm tra giắc sưởi / cảm biến ghế trước khi đóng gói."]],"BM4O140":[["Q","Dây bảng điều khiển trung tâm đi sát cần số — kiểm tra không bị kẹp."],["Q","Kiểm tra giắc USB / sạc / nút bấm trung tâm."],["B","Bọc chống ồn đúng vị trí."]],"BM4O190":[["Q","Dây cửa đi qua ống cao su bản lề — kiểm tra bọc chống nước."],["Q","Kiểm tra giắc kính, khóa, loa cửa sau bên phải."],["Q","Đối chiếu FPNR BM4O190 / BM4O191, tránh nhầm cửa trái."]],"BM4O180":[["Q","Dây cửa đi qua ống cao su bản lề — kiểm tra bọc chống nước."],["Q","Kiểm tra giắc kính, khóa, loa cửa sau bên trái."],["Q","Đối chiếu FPNR BM4O180 / BM4O181, tránh nhầm cửa phải."]],"BM4O250":[["Q","Kiểm tra dây cửa: kính, gương, khóa, loa — đủ nhánh theo FPNR BM4O250–BM4O253."],["N","Kiểm tra cos cửa tài xế: bấm đúng cữ, kéo thử không tuột."],["Q","Bọc chống nước tại ống cao su bản lề, không để nước vào giắc."]],"BM4O260":[["Q","Kiểm tra dây cửa: kính, gương, khóa, loa."],["Q","Kiểm tra cos: bấm đúng cữ, kéo thử không tuột."],["Q","Bọc chống nước tại ống cao su bản lề."]],"BM4O340":[["N","Đối chiếu FPNR BM4O040–BM4O043 với BOM BM4O340–BM4O351, tránh nhầm ghế tài."],["Q","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["B","Kiểm tra giắc sưởi / cảm biến ghế trước khi đóng gói."]]};
+  const SEED_CAT = {"BM4O050":["Adapter","ADAPTER MAL","Kết nối tựa tay hàng ghế sau"],"BM4O055":["Adapter","ADAPTER AIRBAG","Túi khí hàng ghế sau"],"BM4O060":["Adapter","ADAPTER LIGHT CARPET RIGHT","Đèn chiếu sáng cửa hông xe"],"BM4O070":["Adapter","ADAPTER PHUD","Bảng thông số hiển thị trên kính chắn gió"],"BM4O090":["Adapter","ADAPTER SOLARSENSOR","Kết nối cảm biến nhiệt độ, độ ẩm"],"BM4O110":["Adapter","ADAPTER AUDIO","Kết nối với loa"],"BM4O080":["Adapter","ADAPTER TOPPERPAD","Tính năng trong khoang taplo"],"BM4O120":["Khác","FRONT BUMPER","Cản trước"],"BM4O130":["Khác","REAR BUMPER","Cản sau"],"BM4O240":["Khác","FRONTEND","Dây điện trước khoang taplo"],"BM4O230":["Khác","COCKPIT","Táp lô"],"BM4O360":["Khác","DACH AUDIO","Trần xe"],"BM4O020":["Ghế","REAR SEAT","Ghế sau"],"BM4O030":["Ghế","SEAT L (DRIVER SEAT)","Ghế tài xế"],"BM4O040":["Ghế","SEAT R (PASSENGER SEAT)","Ghế hành khách"],"BM4O140":["Khác","CENTER CONSOLE","Bảng điều khiển trung tâm (giữa ghế tài và ghế hành khách)"],"BM4O190":["Cửa","REAR DOOR PASSENGER","Cửa sau bên phải"],"BM4O180":["Cửa","REAR DOOR DRIVER","Cửa sau bên trái"],"BM4O250":["Cửa","DRIVER DOOR","Cửa tài xế"],"BM4O260":["Cửa","PASSENGER DOOR","Cửa hành khách"],"BM4O340":["Ghế","SEAT R (PASSENGER SEAT)","Ghế hành khách"]}; // ma: [nhom, ten Anh, ten Viet]
+  const GUIDES = [["Sai màu dây","Đối chiếu bảng màu rev mới, tách dây theo nhánh trước khi lắp.","Đoán màu bằng trí nhớ, lắp theo lô cũ.","Dừng chuyền, rà soát lô đang làm, gắn bảng màu ngay tại vị trí làm việc."],["Bấm cos lỏng","Kiểm tra lực bấm 5 mẫu đầu ca, siết đúng cữ khuôn.","Chạy loạt khi chưa kiểm tra lực bấm đầu ca.","Hiệu chỉnh khuôn, kiểm tra lại 100% lô đang làm."],["Sai chiều dài","Đo mẫu đầu chuyền bằng thước chuẩn, đối chiếu rev mới.","Dùng thước cũ đã mòn hoặc nhập nhầm thông số.","Cập nhật thông số máy cắt, đo lại mẫu đầu chuyền."],["Sai đầu nối","Nghe tiếng “tách” khi cắm, kiểm tra số pin trước khi đóng gói.","Để lẫn khay đầu nối, không dán nhãn khay.","Tách khay, dán nhãn màu riêng cho từng loại đầu nối."],["Bọc sai vị trí","Bọc sau khi kiểm tra 100%, căn theo vạch đánh dấu.","Bọc trước khi kiểm tra hoặc không có cữ đánh dấu.","Thêm vạch đánh dấu trên bàn thao tác, kiểm tra lại vị trí bọc."],["Sai thứ tự lắp","Lắp theo thứ tự trong hướng dẫn, cố định nhánh chính trước.","Lắp nhảy bước khi vội.","Làm lại theo checklist thứ tự, kiểm tra chéo trước khi bọc."]]; // [loi, cach dung, cach sai, khac phuc]
+  const g = id => document.getElementById(id);
+  const ls = k => { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } };
+  const lsSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+  const load = (k, d) => { try { const v = JSON.parse(ls(k)); return v == null ? d : v; } catch (e) { return d; } };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const toNum = v => { const n = Number(String(v ?? '').trim().replace(',', '.')); return Number.isFinite(n) ? n : 0; };
+  const f = (n, d = 0) => Number.isFinite(n) ? n.toLocaleString('vi-VN', { maximumFractionDigits: d }) : '—';
+  const nrm = t => String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd');
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const today = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+  const fmtD = s => s ? String(s).slice(0, 10).split('-').reverse().join('/') : '';
+  const fmtDT = s => { if (!s) return ''; const d = new Date(s); return isNaN(d) ? s : `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')} ${fmtD(s)}`; };
+  const G = {
+    me: () => (typeof session !== 'undefined' && session) ? session.user : '',
+    admin: () => typeof isAdmin === 'function' && isAdmin(),
+    can: k => typeof can === 'function' ? can(k) : true,
+    page: id => typeof canPage === 'function' ? canPage(id) : true,
+    accounts: () => typeof accounts !== 'undefined' ? accounts : [],
+    emps: () => typeof employees !== 'undefined' ? employees : [],
+    reports: () => typeof reports !== 'undefined' && Array.isArray(reports) ? reports : [],
+    data: () => typeof data !== 'undefined' && Array.isArray(data) ? data : [],
+    dname: c => typeof defName === 'function' ? defName(c) : ''
+  };
+
+  /* ---------- Phan quyen: them 3 chuc nang moi vao he thong quyen co san ---------- */
+  const NEWP = [['handover', '🤝', 'Bàn giao ca', 'Bàn giao'], ['task', '✅', 'Giao việc', 'Giao việc'], ['emp', '👷', 'Quản lý nhân viên', 'Nhân viên']];
+  try {
+    NEWP.forEach(([k, , label]) => {
+      if (typeof PERM_LIST !== 'undefined' && !PERM_LIST.some(p => p[0] === k)) PERM_LIST.push([k, label]);
+      if (typeof PAGE_PERM !== 'undefined') PAGE_PERM[k] = k;
+      if (typeof PAGE_ORDER !== 'undefined' && !PAGE_ORDER.includes(k)) PAGE_ORDER.splice(PAGE_ORDER.indexOf('database') >= 0 ? PAGE_ORDER.indexOf('database') : PAGE_ORDER.length, 0, k);
+    });
+    if (typeof DEF_PERMS !== 'undefined') { DEF_PERMS.handover = true; DEF_PERMS.task = true; DEF_PERMS.emp = false; }
+  } catch (e) { console.error('[QLXB] phan quyen', e); }
+
+  /* ---------- Du lieu: luu may + dong bo Apps Script (neu co) ---------- */
+  const COLS = ['handover', 'task', 'empnote', 'hnote'];
+  let db = load('pm_qlxb_v1', {}); COLS.forEach(c => { db[c] = db[c] || {}; });
+  let pend = load('pm_qlxb_pend', []);
+  let CFGJ = {};
+  const save = () => { lsSet('pm_qlxb_v1', JSON.stringify(db)); lsSet('pm_qlxb_pend', JSON.stringify(pend)); };
+  const list = c => Object.values(db[c]).filter(r => !r.deleted);
+  const mark = (c, i) => { if (!pend.some(p => p.c === c && p.i === i)) pend.push({ c, i }); };
+  function put(c, rec) { rec.id = rec.id || uid(); rec.updated = Date.now(); db[c][rec.id] = rec; mark(c, rec.id); save(); sync(); return rec; }
+  function del(c, id) { if (!db[c][id]) return; db[c][id] = { id, deleted: true, updated: Date.now() }; mark(c, id); save(); sync(); }
+  const url = () => ls('pm_qlxb_url') || CFGJ.qlxbUrl || '';
+  const tok = () => ls('pm_qlxb_token') || CFGJ.qlxbToken || CFGJ.token || '';
+  function setSync(t, bad) { document.querySelectorAll('.qx-sync').forEach(e => { e.textContent = t; e.style.color = bad ? '#ffd88a' : '#91e3c4'; }); }
+  let syncing = false;
+  async function sync() {
+    if (!url()) { setSync('💾 Chỉ lưu trên máy này (chưa cấu hình đồng bộ)', true); return; }
+    if (syncing || !navigator.onLine) return;
+    syncing = true;
+    try {
+      while (pend.length) {
+        const p = pend[0], rec = db[p.c][p.i];
+        if (p.c === 'empnote') { pend.shift(); continue; } // đánh giá nhân viên chỉ lưu trên máy Admin, không đẩy lên Sheet
+        const r = await fetch(url(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: tok(), op: 'upsert', collection: p.c, id: p.i, updated: rec ? rec.updated : Date.now(), data: rec }) }).then(x => x.json());
+        if (!r.ok) throw new Error(r.error || 'Máy chủ từ chối');
+        pend.shift(); save();
+      }
+      const since = Math.max(0, Number(ls('pm_qlxb_since') || 0) - 60000);
+      const j = await fetch(url() + '?mode=list&token=' + encodeURIComponent(tok()) + '&since=' + since, { cache: 'no-store' }).then(x => x.json());
+      if (!j.ok) throw new Error(j.error || 'Không tải được');
+      let mx = Number(ls('pm_qlxb_since') || 0);
+      (j.items || []).forEach(it => {
+        mx = Math.max(mx, it.updated || 0);
+        if (!db[it.collection] || it.collection === 'empnote') return;
+        const cur = db[it.collection][it.id];
+        if (!cur || (it.updated || 0) > (cur.updated || 0)) db[it.collection][it.id] = it.data;
+      });
+      lsSet('pm_qlxb_since', String(mx)); save();
+      setSync('✔ Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
+      renderAll();
+    } catch (e) { setSync('⚠️ Chưa đồng bộ được: ' + (e.message || 'lỗi mạng') + ' (dữ liệu vẫn lưu trên máy)', true); }
+    finally { syncing = false; }
+  }
+
+  /* ---------- Giao dien: CSS + 3 trang moi + sidebar ---------- */
+  const css = document.createElement('style');
+  css.textContent = `.qxp{display:flex;align-items:center;justify-content:center;cursor:pointer}.qxp b{width:54px;height:54px;border-radius:50%;background:var(--blue);border:3px solid #0c1524;color:#fff;font-size:32px;font-weight:400;line-height:48px;text-align:center;margin-top:-24px;box-shadow:0 6px 16px rgba(40,120,229,.55)}.qxp:active b{transform:scale(.94)}.qxm.on{background:#1b3554;color:#fff;font-weight:600}.nav button.qx-hide{display:none!important}.qxm{background:transparent;color:#8c9fb8;min-height:52px;padding:4px 0;border-radius:10px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer}.qxm span{display:block;font-size:19px;margin-bottom:2px;line-height:1}
+body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:1400;display:none}#qxMask.on{display:block}
+#qxSide{position:fixed;top:0;bottom:0;right:0;width:min(300px,86vw);z-index:1500;background:#101b2c;border-left:1px solid var(--line);transform:translateX(105%);transition:transform .2s;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom));overflow-y:auto}#qxSide.on{transform:none}
+.qx-sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.qx-sh b{font-size:15px}.qx-sr{display:flex;gap:6px;margin:6px 0}.qx-sr .go{flex:1;text-align:left;background:#1b3554;border:1px solid #3b5575;color:#e5eefc;border-radius:12px;padding:12px;font-size:14px;min-height:46px;display:flex;justify-content:space-between;align-items:center}.qx-sr .go.on{background:var(--blue);border-color:#6fb0ff}.qx-sr .pn{width:46px;background:#16263c;border:1px solid #314762;border-radius:12px;font-size:16px}
+.qx-bd{background:#e0524d;color:#fff;border-radius:99px;font-size:11px;padding:1px 7px;font-weight:700}.qx-note{margin-top:10px;padding-top:10px;border-top:1px dashed var(--line)}.qx-n{display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:13px;line-height:1.35}.qx-n .pill{flex:0 0 auto}.qx-unread{border-color:#e0b341}.qx-bar{height:10px;background:#1b3554;border-radius:99px;overflow:hidden;margin:6px 0}.qx-bar i{display:block;height:100%;background:#2fc894}.qx-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.qx-acts .btn{width:auto;flex:1 1 120px;min-height:40px;font-size:13px}.qx-k{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:8px 0}.qx-k div{background:rgba(13,27,45,.6);border:1px solid var(--line);border-radius:10px;padding:6px;text-align:center}.qx-k span{display:block;font-size:10px;color:var(--muted)}.qx-k b{font-size:14px}.qx-g{color:#4fe0b0}.qx-b{color:#ff9ca2}.qx-det{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}`;
+  document.head.append(css);
+
+  const FPNR_OPT = () => '<datalist id="qxFp">' + G.data().map(r => `<option value="${esc(r.fpnr)}">${esc(r.name)}</option>`).join('') + '</datalist>';
+  const fillFp = () => { const w = g('qxFpWrap'); if (w) w.innerHTML = FPNR_OPT(); };
+  const F = (l, c) => `<div class="field"><label>${l}</label>${c}</div>`;
+  const SHIFTS = '<option>Ca 1</option><option>Ca 2</option><option>Ca 3</option>';
+  const PILL = { 'Gấp': 'er', 'Quan trọng': 'wn', 'Bình thường': 'ok', 'Thấp': 'ok', 'Trung bình': 'wn', 'Đã xong': 'ok', 'Đang làm': 'wn', 'Chưa làm': 'er' };
+  const pill = t => `<span class="pill ${PILL[t] || 'ok'}">${esc(t)}</span>`;
+
+  function mount() {
+    const app = document.querySelector('main.app'); if (!app) return false;
+    if (g('handover')) return true;
+    const sec = (id, h, p, body) => { const s = document.createElement('section'); s.id = id; s.className = 'page'; s.innerHTML = `<div class="heading"><h1>${h}</h1><p>${p}</p><p class="qx-sync hint" style="margin:4px 0 0"></p></div>${body}`; app.append(s); };
+    sec('handover', '🤝 Bàn giao ca', 'Ca trước ghi tình trạng, ca sau đọc và xác nhận đã nhận', `
+      <div class="card tc t-rep"><h2>Tạo phiếu bàn giao</h2>
+        <div class="row2">${F('Ngày', '<input id="qxHoDate" type="date">')}${F('Khu vực', '<select id="qxHoLine"><option>EAP</option><option>USL</option><option>Chung</option></select>')}
+        ${F('Ca giao', '<select id="qxHoFrom">' + SHIFTS + '</select>')}${F('Ca nhận', '<select id="qxHoTo"><option>Ca 2</option><option>Ca 3</option><option>Ca 1</option></select>')}
+        ${F('Người giao', '<input id="qxHoBy" type="text">')}${F('Người nhận', '<input id="qxHoRcv" type="text" placeholder="Team Lead ca sau">')}</div>
+        <div class="row2">${F('Bộ dây đang làm dở (FPNR)', '<input id="qxHoWip" list="qxFp" autocomplete="off" placeholder="Gõ mã FPNR">')}${F('Số bộ còn lại', '<input id="qxHoQty" type="number" inputmode="numeric" min="0" value="0">')}</div>
+        ${F('Tình trạng máy / vật tư / board', '<textarea id="qxHoMach" placeholder="Ví dụ: máy bấm cos số 2 ổn định, dây vàng sọc đen còn ít…"></textarea>')}
+        ${F('Vấn đề tồn đọng, việc ca sau cần làm ngay', '<textarea id="qxHoIssue"></textarea>')}
+        ${F('Mức độ', '<select id="qxHoUrg"><option>Bình thường</option><option>Quan trọng</option><option>Gấp</option></select>')}
+        <button class="btn" id="qxHoSave" type="button">Lưu phiếu bàn giao</button><div class="msg" id="qxHoMsg"></div></div>
+      <div class="card tc t-list"><h2>Phiếu bàn giao</h2>${F('Hiển thị', '<select id="qxHoF"><option value="unread">Chưa đọc</option><option value="all">Tất cả</option></select>')}<div id="qxHoList"></div></div><span id="qxFpWrap"></span>`);
+    sec('task', '✅ Giao việc', 'Giao việc cho Team Lead và theo dõi tiến độ', `
+      <div class="card tc t-ord" id="qxTkForm"><h2>Giao việc mới</h2>
+        ${F('Tiêu đề', '<input id="qxTkTitle" type="text" placeholder="Ví dụ: Rà soát 120 bộ BM4O360 sai màu dây">')}
+        <div class="row2">${F('Người nhận', '<select id="qxTkTo"></select>')}${F('Khu vực', '<select id="qxTkArea"><option>EAP</option><option>USL</option><option>Chung</option></select>')}
+        ${F('Hạn hoàn thành', '<input id="qxTkDue" type="datetime-local">')}${F('Ưu tiên', '<select id="qxTkPri"><option>Trung bình</option><option>Gấp</option><option>Thấp</option></select>')}</div>
+        ${F('Bộ dây liên quan (FPNR)', '<input id="qxTkFp" list="qxFp" autocomplete="off">')}${F('Nội dung', '<textarea id="qxTkDesc"></textarea>')}
+        <button class="btn" id="qxTkSave" type="button">Giao việc</button><div class="msg" id="qxTkMsg"></div></div>
+      <div class="card tc t-list"><h2>Danh sách công việc</h2>${F('Hiển thị', '<select id="qxTkF"><option value="mine">Việc của tôi (chưa xong)</option><option value="open">Tất cả chưa xong</option><option value="all">Tất cả</option></select>')}<div id="qxTkList"></div></div>`);
+    sec('emp', '👷 Quản lý nhân viên', 'Lỗi, hiệu suất, điểm mạnh và đánh giá cuối năm', `
+      <div class="card tc t-sum"><h2>Bộ lọc</h2><div class="row2">${F('Năm', '<select id="qxEmY"></select>')}${F('Ca', '<select id="qxEmS"><option value="">Tất cả ca</option></select>')}
+        ${F('Tìm tên / ID', '<input id="qxEmQ" type="search" autocomplete="off">')}${F('Line', '<select id="qxEmL"><option value="">Tất cả (EAP + USL)</option><option>EAP</option><option>USL</option></select>')}${F('Sắp xếp', '<select id="qxEmO"><option value="def">Nhiều lỗi nhất</option><option value="eff">Hiệu suất cao nhất</option><option value="name">Tên A–Z</option></select>')}</div>
+        <div class="hint">Lỗi và hiệu suất lấy từ báo cáo hàng ngày (lỗi của cả EAP và USL đều tính theo người gây lỗi; sản lượng và hiệu suất cá nhân chỉ có với EAP vì USL tính theo cả chuyền). Điểm mạnh, ghi chép và đánh giá do bạn nhập thêm.</div></div>
+      <div id="qxEmList"></div>`);
+    return true;
+  }
+
+  /* ---------- Bo day: diem chu y + loi hay gap ---------- */
+  const LV = { N: ['Nguy hiểm', 'er'], Q: ['Quan trọng', 'wn'], B: ['Lưu ý', 'ok'] };
+  function topErr(code) {
+    const ks = kidsOf(code).map(r => String(r.fpnr)), has = ks.length ? x => ks.includes(String(x)) : x => String(x || '').startsWith(code), m = {};
+    G.reports().filter(r => has(r.fpnr)).forEach(r => (r.defectList || []).forEach(d => { m[d.code] = (m[d.code] || 0) + (Number(d.qty) || 0); }));
+    return Object.entries(m).sort((a, b) => b[1] - a[1]).slice(0, 3);
+  }
+  const guideFor = code => { const n = nrm(G.dname(code)); return n ? GUIDES.find(x => n.includes(nrm(x[0])) || nrm(x[0]).includes(n)) : null; };
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `#qxSide.qx-float{top:10px;bottom:10px;border:1px solid var(--line);border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.5);transform:translateX(24px);opacity:0;pointer-events:none;transition:transform .18s,opacity .18s}#qxSide.qx-float.on{transform:none;opacity:1;pointer-events:auto}
+.qx-ck{cursor:pointer;padding:9px 8px;border-radius:10px;background:rgba(13,27,45,.5);border:1px solid var(--line);font-size:14px}.qx-ck input{width:22px;height:22px;flex:0 0 auto;accent-color:#2878e5;margin:0}.qx-ck:has(input:checked){opacity:.6}.qx-note .field{margin:6px 0}` }));
+  const CK = () => load('pm_qlxb_ck', {});
+  const copyTxt = async txt => { try { await navigator.clipboard.writeText(txt); } catch (er) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } };
+  const progTxt = n => { const c = n.querySelectorAll('.qx-ck input:checked').length, all = n.querySelectorAll('.qx-ck').length; n.querySelector('.qx-prog').textContent = `${c}/${all} mục đã hướng dẫn`; };
+  // Du lieu Sheet (neu co) thay the du lieu co san cua bo day do; diem chu y tu nhap them luon duoc giu
+  function notesOf(code) {
+    const sh = SHEETN[code] && SHEETN[code].notes.length ? SHEETN[code].notes.map(n => ({ k: 'c' + hash(n.t), l: n.l, t: n.t, p: n.p })) : (SEED_HN[code] || []).map(([l, t], i) => ({ k: 's' + i, l, t }));
+    return [...sh, ...list('hnote').filter(n => n.code === code).map(n => ({ k: n.id, l: n.l, t: n.t, p: n.p, id: n.id }))].sort((x, y) => 'NQB'.indexOf(x.l) - 'NQB'.indexOf(y.l));
+  }
+  function noteInner(code) {
+    const notes = notesOf(code), ck = CK()[code] || {}, done = notes.filter(n => ck[n.k]).length, errs = topErr(code);
+    const errHtml = errs.length ? `<div style="margin-top:12px"><b style="font-size:13px">📊 Lỗi hay gặp ở bộ dây này (theo báo cáo)</b>${errs.map(([c, q]) => { const gd = guideFor(c);
+      return `<div class="hcard" style="margin:6px 0"><div class="hrow"><b>${esc(c)} ${esc(G.dname(c))}</b><span class="pill er">×${f(q)}</span></div>${gd ? `<div class="hint" style="margin:6px 0 0"><span class="qx-g">✔ Làm đúng:</span> ${esc(gd[1])}<br><span class="qx-b">✖ Hay sai:</span> ${esc(gd[2])}<br><b>Khắc phục:</b> ${esc(gd[3])}</div>` : ''}</div>`; }).join('')}</div>` : '';
+    const form = G.can('report') ? `<div style="margin-top:12px"><b style="font-size:13px">＋ Thêm điểm chú ý</b><div class="row2"><div class="field"><select data-qx-lv><option value="Q">Quan trọng</option><option value="N">Nguy hiểm</option><option value="B">Lưu ý</option></select></div><div class="field"><input data-qx-pos placeholder="Vị trí / chi tiết (nếu có)"></div></div><div class="field"><input data-qx-tx placeholder="Hay làm sai gì, cần làm thế nào…"></div><button class="btn secondary" data-qx-add type="button" style="min-height:40px">Lưu điểm chú ý</button></div>` : '';
+    return `<div class="hrow"><b style="font-size:13px">⚠️ Điểm chú ý khi làm / hướng dẫn</b><span class="cdate qx-prog">${done}/${notes.length} mục đã hướng dẫn</span></div><div class="hint" style="margin:4px 0">Sắp theo mức độ. Tick từng mục khi đã hướng dẫn xong cho công nhân.</div>` +
+      (notes.length ? notes.map(n => `<label class="qx-n qx-ck"><input type="checkbox" data-qx-ck="${esc(n.k)}"${ck[n.k] ? ' checked' : ''}><span class="pill ${LV[n.l][1]}">${LV[n.l][0]}</span><span>${n.p ? `<b>${esc(n.p)}:</b> ` : ''}${esc(n.t)}${n.id && G.admin() ? ` <a href="#" data-qx-del="${n.id}" style="color:#ff9ca2">xóa</a>` : ''}</span></label>`).join('') : '<div class="hint">Chưa có điểm chú ý.</div>') +
+      `<div class="qx-acts"><button class="btn secondary" data-qx-reset type="button">↺ Người mới (bỏ tick)</button><button class="btn secondary" data-qx-copy type="button">📋 Sao chép phiếu hướng dẫn</button></div>${errHtml}${form}`;
+  }
+  function annotate() {
+    const box = g('hInfo'); if (!box) return;
+    box.querySelectorAll('.hcard:not([data-qx])').forEach(card => {
+      card.dataset.qx = '1';
+      const code = (card.textContent.match(/BM4O\d{3}/) || [])[0]; if (!code) return;
+      card.insertAdjacentHTML('beforeend', `<div class="qx-note" data-code="${code}">${noteInner(code)}</div>`);
+    });
+  }
+  document.addEventListener('click', async e => {
+    const a = e.target.closest('[data-qx-add],[data-qx-del],[data-qx-reset],[data-qx-copy]'); if (!a) return;
+    e.preventDefault();
+    if (a.dataset.qxDel !== undefined) { if (confirm('Xóa điểm chú ý này?')) { del('hnote', a.dataset.qxDel); redoHarness(); } return; }
+    const n = a.closest('.qx-note'), code = n.dataset.code;
+    if (a.hasAttribute('data-qx-reset')) { const all = CK(); all[code] = {}; lsSet('pm_qlxb_ck', JSON.stringify(all)); n.querySelectorAll('.qx-ck input').forEach(i => { i.checked = false; }); progTxt(n); return; }
+    if (a.hasAttribute('data-qx-copy')) {
+      const title = (n.closest('.hcard').querySelector('b') || {}).textContent || code;
+      const rows = [...n.querySelectorAll('.qx-ck')].map((r, i) => `${i + 1}. [${r.querySelector('.pill').textContent}] ${r.querySelector('span:last-child').textContent.replace(/\s*xóa$/, '')}`);
+      await copyTxt(`PHIẾU HƯỚNG DẪN — ${title}\n${rows.join('\n') || '(chưa có điểm chú ý)'}`);
+      const o = a.textContent; a.textContent = '✔ Đã sao chép'; setTimeout(() => { a.textContent = o; }, 1800); return;
+    }
+    const tx = n.querySelector('[data-qx-tx]').value.trim(); if (!tx) return;
+    put('hnote', { code, l: n.querySelector('[data-qx-lv]').value, p: n.querySelector('[data-qx-pos]').value.trim(), t: tx, by: G.me() }); redoHarness();
+  });
+  document.addEventListener('change', e => {
+    const i = e.target.closest('[data-qx-ck]'); if (!i) return;
+    const n = i.closest('.qx-note'), all = CK(); (all[n.dataset.code] = all[n.dataset.code] || {})[i.dataset.qxCk] = i.checked;
+    lsSet('pm_qlxb_ck', JSON.stringify(all)); progTxt(n);
+  });
+  function redoHarness() { const b = g('hInfo'); if (b) { b.querySelectorAll('.hcard[data-qx]').forEach(c => { c.querySelector('.qx-note')?.remove(); delete c.dataset.qx; }); annotate(); } renderCat(); }
+
+  /* ---------- Danh muc bo day (tim ma / ten Anh / ten Viet) + du lieu tu Google Sheets ---------- */
+  let SHEETN = load('pm_qlxb_hcsv', {}); // { ma: { grp, en, vn, notes: [{l, p, t}] } }
+  let openCat = '';
+  const NURL = () => ls('pm_qlxb_notes_url') || CFGJ.qlxbNotesUrl || '';
+  const hash = s => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
+  const lvOf = v => { const x = nrm(v); return x.includes('nguy') ? 'N' : x.includes('quan') ? 'Q' : 'B'; };
+  const hrRows = () => typeof HR !== 'undefined' && Array.isArray(HR) ? HR : [];
+  const codeOfHR = r => (String(r[1]).match(/BM4O\d{3}/) || [])[0];
+  const kidsOf = code => { const seen = new Set(); return G.data().filter(r => (String(r.group || '').startsWith(code) || String(r.fpnr).startsWith(code)) && !seen.has(r.fpnr) && seen.add(r.fpnr)); };
+  function meta(code) {
+    const s = SHEETN[code] || {}, c = SEED_CAT[code] || [], r = hrRows().find(x => codeOfHR(x) === code);
+    const en = s.en || c[1] || (r ? String(r[1]).replace(/^\d+_/, '').replace(/_?BM4O\d{3}.*$/i, '').replace(/_/g, ' ') : code);
+    return { grp: s.grp || c[0] || 'Khác', en, vn: s.vn || c[2] || (r ? r[2] : ''), loc: r ? r[3] : '' };
+  }
+  const catCodes = () => [...new Set([...Object.keys(SEED_CAT), ...Object.keys(SHEETN), ...hrRows().map(codeOfHR).filter(Boolean)])].sort();
+  function parseNotesCsv(text) {
+    if (typeof csvRows !== 'function') throw new Error('Thiếu hàm đọc CSV của app');
+    const all = csvRows(text), hi = all.findIndex(r => r.some(x => /^(ma|code)/.test(nrm(x).trim())) && r.some(x => nrm(x).includes('diem chu y')));
+    if (hi < 0) throw new Error('Không thấy dòng tiêu đề (cần cột MÃ và ĐIỂM CHÚ Ý)');
+    const head = all[hi].map(x => nrm(x).trim()), col = re => head.findIndex(x => re.test(x));
+    const c = { code: col(/^(ma|code)/), grp: col(/nhom|group/), en: col(/ten anh|english|^en$/), vn: col(/ten viet|tieng viet|^vn$|mo ta/), lv: col(/muc|level/), pos: col(/vi tri|position/), txt: col(/diem chu y|ghi chu|note|noi dung/) };
+    const out = {};
+    all.slice(hi + 1).forEach(r => {
+      const code = ((r[c.code] || '').toUpperCase().match(/BM4O\d{3}/) || [])[0]; if (!code) return;
+      const o = out[code] || (out[code] = { grp: '', en: '', vn: '', notes: [] }), v = i => i >= 0 ? (r[i] || '').trim() : '';
+      o.grp = o.grp || v(c.grp); o.en = o.en || v(c.en); o.vn = o.vn || v(c.vn);
+      const tx = v(c.txt); if (tx) o.notes.push({ l: lvOf(v(c.lv)), p: v(c.pos), t: tx });
+    });
+    if (!Object.keys(out).length) throw new Error('Không có dòng dữ liệu hợp lệ');
+    return out;
+  }
+  async function loadNotes(show) {
+    const url = NURL(), msg = g('qxNotesMsg'), say = (x, bad) => { if (show && msg) { msg.textContent = x; msg.classList.toggle('err', !!bad); } };
+    if (!url) { say('❌ Chưa nhập link CSV', true); return; }
+    try {
+      const res = await fetch(url, { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+      SHEETN = parseNotesCsv(await res.text()); lsSet('pm_qlxb_hcsv', JSON.stringify(SHEETN));
+      say(`✅ Đã đồng bộ ${Object.keys(SHEETN).length} bộ dây từ Google Sheets`); redoHarness();
+    } catch (e) { say('❌ ' + (e.message || 'Không tải được') + '. Kiểm tra link CSV đã xuất bản.', true); }
+    const i = g('qxNotesInfo'); if (i) i.textContent = Object.keys(SHEETN).length ? `Đang dùng dữ liệu Sheet cho ${Object.keys(SHEETN).length} bộ dây` : 'Chưa có dữ liệu Sheet, đang dùng dữ liệu có sẵn';
+  }
+  function renderCat() {
+    const box = g('qxCatList'); if (!box) return;
+    const q = nrm(g('qxCatQ').value.trim()), fl = g('qxCatF').value;
+    const L = catCodes().map(c => ({ c, m: meta(c), n: notesOf(c) })).filter(x => (!q || nrm(`${x.c} ${x.m.en} ${x.m.vn} ${x.m.grp}`).includes(q)) && (!fl || (fl === 'none' ? !x.n.length : x.n.some(n => n.l === fl))));
+    const src = box.parentElement.querySelector('.qx-src'); if (src) src.textContent = Object.keys(SHEETN).length ? `Google Sheets (${Object.keys(SHEETN).length} bộ dây) + bổ sung` : 'Dữ liệu có sẵn + bổ sung';
+    box.innerHTML = L.length ? L.map(x => {
+      const lv = x.n.some(n => n.l === 'N') ? 'N' : x.n.some(n => n.l === 'Q') ? 'Q' : 'B', ks = kidsOf(x.c), open = openCat === x.c;
+      return `<div class="hcard" data-cat="${x.c}"><div class="hrow" data-cat-t style="cursor:pointer"><span><span class="pill wn" style="margin-right:6px">${esc(x.m.grp)}</span><b style="color:#a78bfa;font-size:16px">${x.c}</b></span>${x.n.length ? `<span class="pill ${LV[lv][1]}">${LV[lv][0]}</span>` : '<span class="pill wn">Chưa có</span>'}</div>
+        <div style="font-weight:700;margin-top:4px">${esc(x.m.en)}</div>${x.m.vn ? `<div class="hint" style="margin:2px 0 0">${esc(x.m.vn)}</div>` : ''}
+        <div class="hint" style="margin:4px 0 0">${ks.length} FPNR con • ${x.n.length} điểm chú ý</div>
+        <button type="button" class="tg" data-cat-t style="margin-top:6px">${open ? 'Thu gọn ▴' : 'Chi tiết ›'}</button>
+        ${open ? `<div class="qx-det">${x.m.loc ? `<div class="hint">📍 ${esc(x.m.loc)}</div>` : ''}${ks.length ? `<div class="hint">FPNR con: ${ks.map(k => esc(k.fpnr)).join(' · ')}</div>` : ''}<button class="btn secondary" data-cat-map type="button" style="min-height:38px;margin:4px 0">🗺 Xem vị trí trên xe</button><div class="qx-note" data-code="${x.c}">${noteInner(x.c)}</div></div>` : ''}</div>`;
+    }).join('') : '<div class="empty">Không tìm thấy bộ dây phù hợp</div>';
+  }
+  function mountCat() {
+    const hs = g('harness'); if (!hs || g('qxCat')) return;
+    const c = document.createElement('div'); c.className = 'card tc t-har'; c.id = 'qxCat';
+    c.innerHTML = `<h2>📚 Danh mục bộ dây &amp; điểm chú ý</h2><div class="field"><input id="qxCatQ" type="search" placeholder="Tìm mã BM4Oxxx, tên Anh, tên Việt…" autocomplete="off"></div>
+      <div class="row2">${F('Lọc', '<select id="qxCatF"><option value="">Tất cả</option><option value="N">Có điểm Nguy hiểm</option><option value="Q">Có điểm Quan trọng</option><option value="none">Chưa có điểm chú ý</option></select>')}<div class="field"><label>Nguồn dữ liệu</label><div class="hint qx-src" style="margin:12px 0 0"></div></div></div><div id="qxCatList"></div>`;
+    const hd = hs.querySelector('.heading'); if (hd) hd.after(c); else hs.prepend(c);
+    g('qxCatQ').addEventListener('input', renderCat); g('qxCatF').addEventListener('change', renderCat);
+    c.addEventListener('click', e => {
+      const card = e.target.closest('[data-cat]'); if (!card) return; const code = card.dataset.cat;
+      if (e.target.closest('[data-cat-t]')) { openCat = openCat === code ? '' : code; renderCat(); }
+      else if (e.target.closest('[data-cat-map]')) { const hq = g('hQ'); if (hq) { hq.value = code; hq.dispatchEvent(new Event('input', { bubbles: true })); const v = g('hv'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
+    });
+  }
+  function mountSettings() {
+    const dbp = g('database'); if (!dbp || g('qxSetCard')) return;
+    const c = document.createElement('div'); c.className = 'card tc t-set'; c.id = 'qxSetCard';
+    c.innerHTML = `<h2>Điểm chú ý bộ dây (Google Sheets)</h2><p class="hint">Mỗi dòng là một điểm chú ý. Cột: <b>MÃ</b> (BM4O050), <b>NHÓM</b>, <b>TÊN ANH</b>, <b>TÊN VIỆT</b>, <b>MỨC ĐỘ</b> (Nguy hiểm / Quan trọng / Lưu ý), <b>VỊ TRÍ</b>, <b>ĐIỂM CHÚ Ý</b>. Xuất bản tab đó dạng CSV rồi dán link vào đây. Bộ dây nào có dòng trong Sheet sẽ dùng dữ liệu Sheet thay cho dữ liệu có sẵn.</p>
+      ${F('Link CSV điểm chú ý', '<input id="qxNotesUrl" type="url" placeholder="https://docs.google.com/spreadsheets/d/e/.../pub?output=csv">')}<button class="btn secondary" id="qxNotesSave" type="button">Lưu &amp; đồng bộ điểm chú ý</button><div class="msg" id="qxNotesMsg" role="status"></div><p class="hint" id="qxNotesInfo"></p>`;
+    const np = g('noperm'); if (np && np.parentElement === dbp) dbp.insertBefore(c, np); else dbp.append(c);
+    g('qxNotesUrl').value = NURL();
+    g('qxNotesSave').addEventListener('click', () => { lsSet('pm_qlxb_notes_url', g('qxNotesUrl').value.trim()); loadNotes(true); });
+  }
+
+  /* ---------- Ban giao ca ---------- */
+  function renderHO() {
+    if (!g('handover')) return;
+    fillFp();
+    const all = g('qxHoF').value === 'all';
+    const L = list('handover').filter(r => all || !r.read).sort((a, b) => String(b.date).localeCompare(String(a.date)) || b.updated - a.updated);
+    g('qxHoList').innerHTML = L.length ? L.map(r => `<div class="hcard${r.read ? '' : ' qx-unread'}"><div class="hrow"><b>${esc(r.from)} → ${esc(r.to)} · ${esc(r.line)}</b>${pill(r.urg)}</div>
+      <div class="hc-o">${fmtD(r.date)} · ${esc(r.by || '')}${r.rcv ? ' → ' + esc(r.rcv) : ''}</div>
+      ${r.wip ? `<div class="hint" style="margin:6px 0 0">📦 Làm dở: <b>${esc(r.wip)}</b> · còn ${f(r.qty)} bộ</div>` : ''}
+      ${r.mach ? `<div class="hint" style="margin:6px 0 0">🛠 ${esc(r.mach)}</div>` : ''}${r.issue ? `<div class="hint" style="margin:6px 0 0;color:#e5eefc">❗ ${esc(r.issue)}</div>` : ''}
+      <div class="qx-acts">${r.read ? `<span class="hint" style="margin:0">✔ ${esc(r.readBy || '')} đã đọc ${fmtDT(r.readAt)}</span>` : `<button class="btn" data-ho="read" data-id="${r.id}" type="button">✔ Đã đọc & nhận bàn giao</button>`}
+      ${G.admin() ? `<button class="btn-del" data-ho="del" data-id="${r.id}" type="button">Xóa</button>` : ''}</div></div>`).join('') : '<div class="empty">Không có phiếu bàn giao nào</div>';
+  }
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-ho]'); if (!b) return;
+    const r = db.handover[b.dataset.id]; if (!r) return;
+    if (b.dataset.ho === 'del') { if (confirm('Xóa phiếu bàn giao này?')) { del('handover', r.id); renderHO(); renderSide(); } return; }
+    put('handover', { ...r, read: true, readBy: G.me(), readAt: new Date().toISOString() }); renderHO(); renderSide();
+  });
+  function saveHO() {
+    const m = g('qxHoMsg'), flash = (t, bad) => { m.textContent = t; m.classList.toggle('err', !!bad); setTimeout(() => { m.textContent = ''; }, 3500); };
+    const issue = g('qxHoIssue').value.trim(), mach = g('qxHoMach').value.trim(), wip = g('qxHoWip').value.trim();
+    if (!issue && !mach && !wip) return flash('❌ Hãy nhập ít nhất một nội dung bàn giao', true);
+    if (g('qxHoFrom').value === g('qxHoTo').value) return flash('❌ Ca giao và ca nhận phải khác nhau', true);
+    put('handover', { date: g('qxHoDate').value || today(), line: g('qxHoLine').value, from: g('qxHoFrom').value, to: g('qxHoTo').value, by: g('qxHoBy').value.trim() || G.me(), rcv: g('qxHoRcv').value.trim(), wip, qty: toNum(g('qxHoQty').value), mach, issue, urg: g('qxHoUrg').value, read: false });
+    ['qxHoIssue', 'qxHoMach', 'qxHoWip', 'qxHoRcv'].forEach(i => { g(i).value = ''; }); g('qxHoQty').value = 0;
+    flash('✅ Đã lưu phiếu bàn giao'); renderHO(); renderSide();
+  }
+
+  /* ---------- Giao viec ---------- */
+  const overdue = t => t.status !== 'Đã xong' && t.due && new Date(t.due).getTime() < Date.now();
+  function renderTK() {
+    if (!g('task')) return;
+    fillFp();
+    const cur = g('qxTkTo').value, names = [...new Set(['Admin', ...G.accounts().map(a => a.user)])];
+    g('qxTkTo').innerHTML = names.map(n => `<option>${esc(n)}</option>`).join(''); if (names.includes(cur)) g('qxTkTo').value = cur;
+    g('qxTkForm').style.display = (G.admin() || G.can('report')) ? '' : 'none';
+    const fl = g('qxTkF').value, me = G.me();
+    const L = list('task').filter(t => fl === 'all' || (t.status !== 'Đã xong' && (fl === 'open' || t.to === me)))
+      .sort((a, b) => (overdue(b) - overdue(a)) || String(a.due || '9').localeCompare(String(b.due || '9')));
+    g('qxTkList').innerHTML = L.length ? L.map(t => `<div class="hcard"><div class="hrow"><b>${esc(t.title)}</b>${pill(t.pri)}</div>
+      <div class="hc-o">👤 ${esc(t.to)} · giao bởi ${esc(t.by || '')} · ${esc(t.area)}${t.fp ? ' · ' + esc(t.fp) : ''}</div>
+      <div class="hint" style="margin:6px 0 0;${overdue(t) ? 'color:#ff9ca2' : ''}">⏰ Hạn ${fmtDT(t.due) || '—'}${overdue(t) ? ' · QUÁ HẠN' : ''}</div>
+      ${t.desc ? `<div class="hint" style="margin:6px 0 0;color:#e5eefc">${esc(t.desc)}</div>` : ''}
+      <div class="qx-bar"><i style="width:${t.prog || 0}%"></i></div>
+      <div class="row2"><div class="field" style="margin:0"><label>Tiến độ ${f(t.prog || 0)}%</label><input type="range" min="0" max="100" step="5" value="${t.prog || 0}" data-tk="prog" data-id="${t.id}"></div>
+      <div class="field" style="margin:0"><label>Trạng thái</label><select data-tk="st" data-id="${t.id}">${['Chưa làm', 'Đang làm', 'Đã xong'].map(s => `<option${t.status === s ? ' selected' : ''}>${s}</option>`).join('')}</select></div></div>
+      ${(t.notes || []).slice(-3).map(n => `<div class="hint" style="margin:4px 0 0">💬 ${esc(n.t)} <span style="opacity:.7">— ${esc(n.by)}</span></div>`).join('')}
+      <div class="row2" style="margin-top:8px"><input data-tk-note="${t.id}" placeholder="Ghi chú tiến độ…" style="min-height:44px"><button class="btn secondary" data-tk="note" data-id="${t.id}" type="button" style="min-height:44px">Gửi ghi chú</button></div>
+      ${(G.admin() || t.by === me) ? `<div class="qx-acts"><button class="btn-del" data-tk="del" data-id="${t.id}" type="button">Xóa</button></div>` : ''}</div>`).join('') : '<div class="empty">Không có công việc nào</div>';
+  }
+  document.addEventListener('change', e => {
+    const el = e.target.closest('[data-tk]'); if (!el || !['prog', 'st'].includes(el.dataset.tk)) return;
+    const t = db.task[el.dataset.id]; if (!t) return;
+    const n = { ...t };
+    if (el.dataset.tk === 'prog') { n.prog = toNum(el.value); if (n.prog >= 100) n.status = 'Đã xong'; else if (n.prog > 0 && n.status === 'Chưa làm') n.status = 'Đang làm'; }
+    else { n.status = el.value; if (el.value === 'Đã xong') n.prog = 100; }
+    put('task', n); renderTK(); renderSide();
+  });
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-tk]'); if (!b || !['note', 'del'].includes(b.dataset.tk)) return;
+    const t = db.task[b.dataset.id]; if (!t) return;
+    if (b.dataset.tk === 'del') { if (confirm('Xóa công việc này?')) { del('task', t.id); renderTK(); renderSide(); } return; }
+    const inp = document.querySelector(`[data-tk-note="${t.id}"]`), tx = inp.value.trim(); if (!tx) return;
+    put('task', { ...t, notes: [...(t.notes || []), { t: tx, by: G.me(), at: Date.now() }] }); renderTK();
+  });
+  function saveTK() {
+    const m = g('qxTkMsg'), title = g('qxTkTitle').value.trim();
+    const flash = (t, bad) => { m.textContent = t; m.classList.toggle('err', !!bad); setTimeout(() => { m.textContent = ''; }, 3500); };
+    if (!title) return flash('❌ Nhập tiêu đề công việc', true);
+    put('task', { title, to: g('qxTkTo').value, area: g('qxTkArea').value, due: g('qxTkDue').value, pri: g('qxTkPri').value, fp: g('qxTkFp').value.trim(), desc: g('qxTkDesc').value.trim(), by: G.me(), status: 'Chưa làm', prog: 0, notes: [] });
+    ['qxTkTitle', 'qxTkFp', 'qxTkDesc'].forEach(i => { g(i).value = ''; });
+    flash('✅ Đã giao việc'); renderTK(); renderSide();
+  }
+
+  /* ---------- Quan ly nhan vien ---------- */
+  let openEmp = '';
+  function empStats(year, line) {
+    const m = new Map();
+    const get = (id, nm) => {
+      let o = m.get(id);
+      if (!o) { const e = G.emps().find(x => x.id === id) || {}; o = { id, name: e.name || nm || id, shift: e.shift || '', out: 0, std: 0, mins: 0, def: 0, types: {}, days: new Set(), bl: {} }; m.set(id, o); }
+      return o;
+    };
+    G.emps().forEach(e => get(e.id));
+    G.reports().filter(r => (!year || String(r.date).startsWith(year)) && (!line || r.line === line)).forEach(r => {
+      const s = Number(r.basis ? r.std : (r.stdAsm || r.std)) || 0;
+      (r.ops || []).forEach(o => { if (!o.emp) return; const x = get(o.emp, o.empName), q = Number(o.qty) || 0; x.out += q; x.mins += Number(o.mins) || 0; x.std += q * s; x.days.add(r.date); });
+      (r.defectList || []).forEach(d => { if (!d.emp || d.emp === '?' || d.emp === '—') return; const x = get(d.emp, d.empName), q = Number(d.qty) || 0; x.def += q; x.types[d.code] = (x.types[d.code] || 0) + q; x.bl[r.line || '?'] = (x.bl[r.line || '?'] || 0) + q; x.days.add(r.date); });
+    });
+    m.forEach(x => { x.eff = x.mins > 0 ? x.std / x.mins * 100 : 0; x.ppm = x.out > 0 ? (x.bl.EAP || 0) / x.out * 1e6 : 0; });
+    return [...m.values()];
+  }
+  function autoNotes(x) {
+    const good = [], bad = [];
+    if (x.mins >= 480 && x.eff >= 100) good.push(`Hiệu suất ${f(x.eff)}% (đạt từ 100%)`);
+    else if (x.mins >= 480 && x.eff > 0 && x.eff < 70) bad.push(`Hiệu suất thấp ${f(x.eff)}%`);
+    if (x.out >= 20 && x.def === 0) good.push('Không có lỗi ghi nhận trong kỳ');
+    Object.entries(x.types).sort((a, b) => b[1] - a[1]).forEach(([c, q]) => { if (q >= 2) bad.push(`Lặp lại lỗi ${c} ${G.dname(c)} ×${q}`); });
+    return { good, bad };
+  }
+  const stars = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+  const SC = { 5: 'Xuất sắc', 4: 'Tốt', 3: 'Đạt yêu cầu', 2: 'Cần cải thiện', 1: 'Chưa đạt' };
+  function summary(x, nt, y) {
+    const a = autoNotes(x), ev = (nt.ev || {})[y] || {};
+    return [`ĐÁNH GIÁ CUỐI NĂM ${y} — ${x.name} (${x.id}${x.shift ? ', ' + x.shift : ''})`,
+      `Sản lượng ghi nhận: ${f(x.out)} bộ | Hiệu suất TB: ${x.eff ? f(x.eff) + '%' : '—'} | Lỗi: ${f(x.def)} (PPM EAP ${f(x.ppm)}) | Số ngày có dữ liệu: ${x.days.size}`,
+      `Lỗi theo line: ${Object.entries(x.bl).map(([l, q]) => l + ' ' + f(q)).join(' | ') || '—'}`,
+      `Điểm mạnh: ${[...a.good, nt.strengths].filter(Boolean).join('; ') || '—'}`,
+      `Cần cải thiện: ${[...a.bad, nt.weak].filter(Boolean).join('; ') || '—'}`,
+      `Ghi chép trong năm: ${(nt.log || []).filter(l => String(l.d).startsWith(y)).map(l => `${fmtD(l.d)} ${l.k === 'g' ? '(+)' : '(−)'} ${l.t}`).join(' | ') || '—'}`,
+      `Xếp loại: ${ev.s ? stars(ev.s) + ' ' + SC[ev.s] : 'chưa chấm'}${ev.c ? ' — ' + ev.c : ''}`].join('\n');
+  }
+  const lineTxt = x => Object.keys(x.bl).length ? `<div class="hint" style="margin:0 0 4px">Lỗi theo line: ${Object.entries(x.bl).map(([l, q]) => `<b>${esc(l)}</b> ${f(q)}`).join(' · ')}</div>` : '';
+  function renderEM() {
+    if (!g('emp')) return;
+    const ys = g('qxEmY'); if (!ys.options.length) { const y = new Date().getFullYear(); ys.innerHTML = [y, y - 1, y - 2].map(v => `<option>${v}</option>`).join(''); }
+    const ss = g('qxEmS'), shs = [...new Set(G.emps().map(e => e.shift).filter(Boolean))].sort();
+    if (ss.options.length !== shs.length + 1) { const c = ss.value; ss.innerHTML = '<option value="">Tất cả ca</option>' + shs.map(s => `<option>${esc(s)}</option>`).join(''); ss.value = c; }
+    const y = ys.value, q = nrm(g('qxEmQ').value.trim()), sh = ss.value, o = g('qxEmO').value;
+    let L = empStats(y, g('qxEmL').value).filter(x => (!sh || x.shift === sh) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
+    L.sort(o === 'eff' ? (a, b) => b.eff - a.eff : o === 'name' ? (a, b) => a.name.localeCompare(b.name, 'vi') : (a, b) => b.def - a.def || b.out - a.out);
+    const more = L.length > 60; L = L.slice(0, 60);
+    g('qxEmList').innerHTML = L.length ? L.map(x => {
+      const nt = db.empnote[x.id] && !db.empnote[x.id].deleted ? db.empnote[x.id] : {}, a = autoNotes(x), open = openEmp === x.id, ev = (nt.ev || {})[y] || {};
+      return `<div class="card" data-emp="${esc(x.id)}"><div class="hrow" data-em="toggle" style="cursor:pointer"><b>${esc(x.name)} <span class="cdate">${esc(x.id)}${x.shift ? ' · ' + esc(x.shift) : ''}</span></b><span class="pill ${x.def ? 'wn' : 'ok'}">${ev.s ? stars(ev.s) : (open ? '▾' : '▸')}</span></div>
+      <div class="qx-k"><div><span>Sản lượng</span><b>${f(x.out)}</b></div><div><span>Hiệu suất</span><b>${x.eff ? f(x.eff) + '%' : '—'}</b></div><div><span>Lỗi</span><b class="${x.def ? 'qx-b' : ''}">${f(x.def)}</b></div><div><span>PPM EAP</span><b>${x.out ? f(x.ppm) : '—'}</b></div></div>
+      ${lineTxt(x)}
+      ${a.good.map(t => `<div class="qx-n qx-g">✔ ${esc(t)}</div>`).join('')}${a.bad.map(t => `<div class="qx-n qx-b">✖ ${esc(t)}</div>`).join('')}
+      ${open ? detail(x, nt, y, ev) : ''}</div>`;
+    }).join('') + (more ? '<div class="hint">Chỉ hiện 60 người đầu, hãy dùng ô tìm kiếm.</div>' : '') : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>';
+  }
+  function detail(x, nt, y, ev) {
+    const errs = Object.entries(x.types).sort((a, b) => b[1] - a[1]);
+    return `<div class="qx-det"><b style="font-size:13px">Lỗi theo mã</b>${errs.length ? errs.map(([c, q]) => { const gd = guideFor(c); return `<div class="hint" style="margin:4px 0">${esc(c)} ${esc(G.dname(c))} ×${f(q)}${gd ? `<br><span style="color:#e5eefc">→ ${esc(gd[3])}</span>` : ''}</div>`; }).join('') : '<div class="hint">Không có lỗi trong năm này.</div>'}
+      ${F('Điểm mạnh (do bạn nhập)', `<textarea data-f="strengths">${esc(nt.strengths || '')}</textarea>`)}${F('Cần cải thiện', `<textarea data-f="weak">${esc(nt.weak || '')}</textarea>`)}
+      <div class="row2"><select data-f="k"><option value="g">＋ Việc tốt</option><option value="b">− Cần nhắc nhở</option></select><input data-f="lt" placeholder="Ghi chép nhanh…" style="min-height:48px"></div>
+      <button class="btn secondary" data-em="log" type="button" style="min-height:40px;margin:6px 0">Thêm ghi chép</button>
+      ${(nt.log || []).slice(-5).reverse().map(l => `<div class="hint" style="margin:3px 0;color:${l.k === 'g' ? '#4fe0b0' : '#ff9ca2'}">${fmtD(l.d)} ${l.k === 'g' ? '＋' : '−'} ${esc(l.t)}</div>`).join('')}
+      <b style="font-size:13px;display:block;margin-top:10px">Đánh giá cuối năm ${y}</b>
+      <div class="row2">${F('Xếp loại', `<select data-f="s"><option value="">Chưa chấm</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}"${ev.s === n ? ' selected' : ''}>${stars(n)} ${SC[n]}</option>`).join('')}</select>`)}${F('Nhận xét', `<input data-f="c" value="${esc(ev.c || '')}">`)}</div>
+      <div class="qx-acts"><button class="btn" data-em="save" type="button">Lưu</button><button class="btn secondary" data-em="copy" type="button">Sao chép bản đánh giá</button></div></div>`;
+  }
+  document.addEventListener('click', async e => {
+    const b = e.target.closest('[data-em]'); if (!b) return;
+    const card = b.closest('[data-emp]'), id = card.dataset.emp, y = g('qxEmY').value;
+    if (b.dataset.em === 'toggle') { openEmp = openEmp === id ? '' : id; renderEM(); return; }
+    const rec = { ...(db.empnote[id] && !db.empnote[id].deleted ? db.empnote[id] : { id }), id };
+    const v = k => card.querySelector(`[data-f="${k}"]`).value;
+    rec.strengths = v('strengths').trim(); rec.weak = v('weak').trim();
+    const s = Number(v('s')) || 0; rec.ev = { ...(rec.ev || {}), [y]: { s, c: v('c').trim() } };
+    if (b.dataset.em === 'log') { const t = v('lt').trim(); if (!t) return; rec.log = [...(rec.log || []), { d: today(), k: v('k'), t }]; }
+    if (b.dataset.em === 'copy') {
+      const x = empStats(y).find(z => z.id === id), txt = summary(x, rec, y);
+      try { await navigator.clipboard.writeText(txt); } catch (er) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
+      b.textContent = '✔ Đã sao chép'; setTimeout(() => { b.textContent = 'Sao chép bản đánh giá'; }, 1800); return;
+    }
+    put('empnote', rec); renderEM();
+  });
+
+  /* ---------- Sidebar + thanh dieu huong ---------- */
+  const PAGES = [['dashboard', '📈', 'Dashboard', 'Dashboard'], ['report', '📝', 'Nhập liệu', 'Nhập liệu'], ['perf', '📊', 'Năng suất', 'Năng suất'], ['handover', ...NEWP[0].slice(1)], ['task', ...NEWP[1].slice(1)], ['orders', '📦', 'Đơn hàng', 'Đơn hàng'], ['harness', '🚗', 'Bộ dây', 'Bộ dây'], ['emp', ...NEWP[2].slice(1)], ['database', '⚙️', 'Cài đặt', 'Cài đặt']];
+  let pins = load('pm_qlxb_pins2', ['dashboard', 'perf', 'handover']);
+  const activeId = () => (document.querySelector('.page.active') || {}).id;
+  function badge(id) {
+    if (id === 'handover') { const n = list('handover').filter(r => !r.read).length; return n ? `<span class="qx-bd">${n}</span>` : ''; }
+    if (id === 'task') { const me = G.me(), n = list('task').filter(t => t.status !== 'Đã xong' && (t.to === me || overdue(t))).length; return n ? `<span class="qx-bd">${n}</span>` : ''; }
+    return '';
+  }
+  function buildNav() {
+    const nav = document.querySelector('.nav'); if (!nav) return;
+    PAGES.forEach(([id, ic, , short]) => {
+      if (nav.querySelector(`button[data-page="${id}"]`)) return;
+      const b = document.createElement('button'); b.type = 'button'; b.dataset.page = id; b.innerHTML = `<span>${ic}</span>${short}`;
+      b.addEventListener('click', () => showPage(id)); nav.append(b);
+    });
+    let m = g('qxMenuBtn');
+    if (!m) { m = document.createElement('div'); m.id = 'qxMenuBtn'; m.className = 'qxm'; m.setAttribute('role', 'button'); m.tabIndex = 0; m.innerHTML = '<span>☰</span>Menu'; m.addEventListener('click', openSide); nav.append(m); }
+    let pl = g('qxPlus');
+    if (!pl) { pl = document.createElement('div'); pl.id = 'qxPlus'; pl.className = 'qxp'; pl.setAttribute('role', 'button'); pl.setAttribute('aria-label', 'Nhập nhanh'); pl.tabIndex = 0; pl.innerHTML = '<b>+</b>'; pl.addEventListener('click', qMenu); nav.append(pl); }
+    layoutNav();
+  }
+  // Sap xep thanh duoi: cac tab da ghim chia hai nua, nut + o giua, Menu o cuoi
+  function layoutNav() {
+    const nav = document.querySelector('.nav'); if (!nav) return;
+    const vis = PAGES.map(x => x[0]).filter(id => pins.includes(id) && G.page(id)), half = Math.ceil(vis.length / 2);
+    nav.querySelectorAll('button[data-page]').forEach(b => { const i = vis.indexOf(b.dataset.page); b.classList.toggle('qx-hide', i < 0); b.style.order = i < 0 ? 99 : (i < half ? i + 1 : i + 2); });
+    const pl = g('qxPlus'), m = g('qxMenuBtn');
+    if (pl) pl.style.order = half + 1;
+    if (m) { m.style.order = 100; m.classList.toggle('on', !vis.includes(activeId())); }
+  }
+  function renderSide() {
+    const s = g('qxSide'); if (!s) return;
+    s.innerHTML = `<div class="qx-sh"><b>☰ Menu</b><button type="button" class="tg" data-sd="close">✕</button></div><div class="hint">Bấm tên để mở. Bấm 📌 để ghim lên thanh dưới, 📍 để cất vào menu.</div>` +
+      PAGES.filter(([id]) => G.page(id)).map(([id, ic, label]) => `<div class="qx-sr"><button type="button" class="go${activeId() === id ? ' on' : ''}" data-sd="go" data-id="${id}"><span>${ic} ${label}</span>${badge(id)}</button><button type="button" class="pn" data-sd="pin" data-id="${id}" aria-label="Ghim">${pins.includes(id) ? '📌' : '📍'}</button></div>`).join('');
+  }
+  function placeSide() {
+    const a = document.querySelector('main.app'), s = g('qxSide'); if (!a || !s) return;
+    const r = a.getBoundingClientRect(), wide = window.innerWidth > 760 && r.width > 0;
+    s.classList.toggle('qx-float', wide);
+    s.style.right = wide ? Math.max(10, Math.round(window.innerWidth - r.right + 10)) + 'px' : '';
+  }
+  function openSide() { renderSide(); placeSide(); g('qxSide').classList.add('on'); g('qxMask').classList.add('on'); }
+  function closeSide() { g('qxSide').classList.remove('on'); g('qxMask').classList.remove('on'); }
+  function setupSide() {
+    if (g('qxSide')) return;
+    const mask = document.createElement('div'); mask.id = 'qxMask'; const s = document.createElement('aside'); s.id = 'qxSide';
+    document.body.append(mask, s); mask.addEventListener('click', closeSide); window.addEventListener('resize', placeSide);
+    s.addEventListener('click', e => {
+      const b = e.target.closest('[data-sd]'); if (!b) return;
+      if (b.dataset.sd === 'close') closeSide();
+      else if (b.dataset.sd === 'go') { closeSide(); showPage(b.dataset.id); }
+      else { const id = b.dataset.id; pins = pins.includes(id) ? pins.filter(p => p !== id) : [...pins, id]; lsSet('pm_qlxb_pins2', JSON.stringify(pins)); buildNav(); renderSide(); }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSide(); });
+  }
+
+  /* ---------- Nut + nhap nhanh (bang nho, khong can chuyen tab) ---------- */
+  const qcss = document.createElement('style');
+  qcss.textContent = `#qxFab{position:fixed;right:14px;bottom:calc(78px + env(safe-area-inset-bottom));z-index:120;width:56px;height:56px;border-radius:50%;background:var(--blue);color:#fff;font-size:32px;line-height:1;box-shadow:0 6px 18px rgba(0,0,0,.45);border:2px solid #6fb0ff;display:grid;place-items:center;padding:0}#qxFab:active{transform:scale(.94)}
+body.locked #qxFab,body.locked #qxQMask,body.locked #qxToast{display:none!important}#qxQMask{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:1600;display:none;align-items:flex-end;justify-content:center}#qxQMask.on{display:flex}#qxQ{width:100%;max-width:600px;max-height:90vh;overflow-y:auto;background:#101b2c;border:1px solid var(--line);border-radius:18px 18px 0 0;padding:14px 14px calc(16px + env(safe-area-inset-bottom))}
+.qx-tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.qx-tile{background:#1b3554;border:1px solid #3b5575;color:#e5eefc;border-radius:14px;padding:14px 8px;font-size:14px;min-height:84px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}.qx-tile i{font-style:normal;font-size:26px}.qx-tile small{color:var(--muted);font-size:11px}#qxToast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));background:#153b35;border:1px solid #286b5d;color:#91e3c4;padding:10px 16px;border-radius:99px;z-index:1700;font-size:13px;display:none;white-space:nowrap}`;
+  document.head.append(qcss);
+  const toast = x => { const e = g('qxToast'); e.textContent = x; e.style.display = 'block'; clearTimeout(e._t); e._t = setTimeout(() => { e.style.display = 'none'; }, 2200); };
+  const qOpen = (title, body) => { g('qxQ').innerHTML = `<div class="qx-sh"><b>${title}</b><button type="button" class="tg" data-q="close">✕</button></div>${body}`; g('qxQMask').classList.add('on'); fillFp(); };
+  const qClose = () => g('qxQMask').classList.remove('on');
+  const qErr = x => { const m = g('qqMsg'); if (m) m.textContent = x; };
+  function qMenu() {
+    const t = [];
+    if (G.can('report')) t.push(['rep', '📝', 'Báo cáo ngày', 'mở thẳng form'], ['err', '⚠️', 'Nhập lỗi', 'mở thẳng form']);
+    if (G.page('handover')) t.push(['ho', '🤝', 'Bàn giao ca', 'lưu nhanh']);
+    if (G.page('task') && (G.admin() || G.can('report'))) t.push(['tk', '✅', 'Giao việc', 'lưu nhanh']);
+    qOpen('➕ Nhập nhanh', t.length ? `<div class="qx-tiles">${t.map(([k, i, l, s]) => `<button type="button" class="qx-tile" data-q="${k}"><i>${i}</i>${l}<small>${s}</small></button>`).join('')}</div>` : '<div class="empty">Tài khoản chưa có quyền nhập</div>');
+  }
+  function qGo(page, head) {
+    qClose(); showPage(page);
+    setTimeout(() => { const h = [...document.querySelectorAll('#' + page + ' .card > h2')].find(x => x.textContent.includes(head)); (h || document.getElementById(page)).scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 150);
+  }
+  function qHO() {
+    qOpen('🤝 Bàn giao ca nhanh', `<div class="row2">${F('Ca giao', '<select id="qqFrom">' + SHIFTS + '</select>')}${F('Ca nhận', '<select id="qqTo"><option>Ca 2</option><option>Ca 3</option><option>Ca 1</option></select>')}${F('Khu vực', '<select id="qqLine"><option>EAP</option><option>USL</option><option>Chung</option></select>')}${F('Mức độ', '<select id="qqUrg"><option>Bình thường</option><option>Quan trọng</option><option>Gấp</option></select>')}</div>
+      <div class="row2">${F('Bộ dây làm dở (FPNR)', '<input id="qqWip" list="qxFp" autocomplete="off">')}${F('Số bộ còn lại', '<input id="qqQty" type="number" inputmode="numeric" min="0" value="0">')}</div>
+      ${F('Vấn đề tồn đọng / việc ca sau cần làm', '<textarea id="qqIssue"></textarea>')}<button class="btn" data-q="hoSave" type="button">Lưu bàn giao</button><div class="msg err" id="qqMsg"></div>`);
+  }
+  function qTK() {
+    const names = [...new Set(['Admin', ...G.accounts().map(a => a.user)])];
+    qOpen('✅ Giao việc nhanh', `${F('Tiêu đề', '<input id="qqTitle" type="text" autocomplete="off">')}<div class="row2">${F('Người nhận', '<select id="qqTo">' + names.map(n => `<option>${esc(n)}</option>`).join('') + '</select>')}${F('Ưu tiên', '<select id="qqPri"><option>Trung bình</option><option>Gấp</option><option>Thấp</option></select>')}
+      ${F('Hạn hoàn thành', '<input id="qqDue" type="datetime-local">')}${F('Khu vực', '<select id="qqArea"><option>EAP</option><option>USL</option><option>Chung</option></select>')}</div>
+      ${F('Bộ dây (FPNR, nếu có)', '<input id="qqFp" list="qxFp" autocomplete="off">')}${F('Nội dung', '<textarea id="qqDesc"></textarea>')}<button class="btn" data-q="tkSave" type="button">Giao việc</button><div class="msg err" id="qqMsg"></div>`);
+  }
+  function setupQuick() {
+    if (g('qxQMask')) return;
+    const mask = document.createElement('div'); mask.id = 'qxQMask'; mask.innerHTML = '<div id="qxQ" role="dialog" aria-modal="true"></div>';
+    const ts = document.createElement('div'); ts.id = 'qxToast';
+    document.body.append(mask, ts);
+    mask.addEventListener('click', e => {
+      if (e.target === mask) return qClose();
+      const b = e.target.closest('[data-q]'); if (!b) return;
+      const k = b.dataset.q;
+      if (k === 'close') qClose(); else if (k === 'rep') qGo('report', 'Ca & bộ dây'); else if (k === 'err') qGo('report', 'Lỗi theo mã lỗi');
+      else if (k === 'ho') qHO(); else if (k === 'tk') qTK();
+      else if (k === 'hoSave') {
+        const issue = g('qqIssue').value.trim(), wip = g('qqWip').value.trim();
+        if (!issue && !wip) return qErr('❌ Nhập vấn đề tồn đọng hoặc bộ dây làm dở');
+        if (g('qqFrom').value === g('qqTo').value) return qErr('❌ Ca giao và ca nhận phải khác nhau');
+        put('handover', { date: today(), line: g('qqLine').value, from: g('qqFrom').value, to: g('qqTo').value, by: G.me(), rcv: '', wip, qty: toNum(g('qqQty').value), mach: '', issue, urg: g('qqUrg').value, read: false });
+        qClose(); toast('✅ Đã lưu phiếu bàn giao'); renderAll();
+      } else if (k === 'tkSave') {
+        const title = g('qqTitle').value.trim(); if (!title) return qErr('❌ Nhập tiêu đề công việc');
+        put('task', { title, to: g('qqTo').value, area: g('qqArea').value, due: g('qqDue').value, pri: g('qqPri').value, fp: g('qqFp').value.trim(), desc: g('qqDesc').value.trim(), by: G.me(), status: 'Chưa làm', prog: 0, notes: [] });
+        qClose(); toast('✅ Đã giao việc'); renderAll();
+      }
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') qClose(); });
+  }
+
+  /* ---------- Nang suat USL: nhap so giay cai tren may -> biet chuyen dang chay bao nhieu % ---------- */
+  function mountUsl() {
+    const pe = g('people'), card = pe && pe.closest('.card'); if (!card || g('qxUsl')) return;
+    const d = document.createElement('div'); d.id = 'qxUsl'; d.style.cssText = 'display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)';
+    d.innerHTML = `<h3 style="font-size:13px;margin:0 0 6px">⏱ Chạy theo giây cài trên máy (USL)</h3><div class="hint">Nhập số giây board tự chạy một nhịp (một bộ). App tính hiệu suất chuyền theo <b>phút Assembly Board</b> của bộ dây đang chọn, số người và thời gian làm việc ở trên.</div>
+      <div class="row2">${F('Giây / bộ cài trên máy', '<input id="qxSec" type="number" inputmode="decimal" min="1" step="1" placeholder="Ví dụ 405">')}${F('Phút board (Assembly)', '<input id="qxBoardMin" readonly>')}</div>
+      <div class="result" id="qxUslBox"><div class="muted">Hiệu suất chuyền đang chạy</div><strong id="qxUslEff">—</strong><div class="muted" id="qxUslSt" style="margin-top:6px;font-size:13px">Nhập số giây để tính</div></div>
+      <div class="result-grid"><div class="result-item"><span>Sản lượng / ca</span><b id="qxUslSets">—</b></div><div class="result-item"><span>Phút chuẩn làm được</span><b id="qxUslMin">—</b></div><div class="result-item"><span>Giây/bộ để đạt mục tiêu</span><b id="qxUslT">—</b></div><div class="result-item"><span>Chênh lệch so với mục tiêu</span><b id="qxUslD">—</b></div></div>`;
+    card.append(d);
+    g('qxSec').addEventListener('input', () => { const p = G.data()[Number(g('sel').value)]; if (p) { const m = load('pm_qlxb_sec', {}); m[p.fpnr] = g('qxSec').value; lsSet('pm_qlxb_sec', JSON.stringify(m)); } updUsl(); });
+    ['work', 'eff2', 'people', 'basis'].forEach(id => { const e = g(id); if (e) { e.addEventListener('input', updUsl); e.addEventListener('change', updUsl); } });
+    const s = g('sel'); if (s) { s.addEventListener('change', () => { restoreSec(); updUsl(); }); new MutationObserver(() => { restoreSec(); updUsl(); }).observe(s, { childList: true }); }
+    restoreSec(); updUsl();
+  }
+  function restoreSec() { const p = G.data()[Number(g('sel').value)], e = g('qxSec'); if (e && p) e.value = (load('pm_qlxb_sec', {})[p.fpnr]) || ''; }
+  function updUsl() {
+    const box = g('qxUsl'); if (!box) return;
+    const p = G.data()[Number(g('sel').value)];
+    const show = pmode === 'USL' && umode === 'sec' && p && p.line === 'USL';
+    box.style.display = show ? '' : 'none'; if (!show) return;
+    const T = toNum(g('qxSec').value), ppl = Math.max(1, toNum(g('people').value)), work = Math.max(0, toNum(g('work').value)), tgt = Math.max(0, toNum(g('eff2').value)), std = Number(p.asm) || 0;
+    g('qxBoardMin').value = std ? f(std, 3) + ' phút' : '—';
+    const tt = std > 0 && tgt > 0 ? std * 60 / (ppl * tgt / 100) : 0; // giay/bo can cai de dat muc tieu
+    g('qxUslT').textContent = tt ? f(tt, 1) + ' giây' : '—';
+    const b = g('qxUslBox');
+    if (!(T > 0) || !(std > 0)) { b.className = 'result'; g('qxUslEff').textContent = '—'; g('qxUslSt').textContent = std > 0 ? 'Nhập số giây để tính' : 'Bộ dây này chưa có phút Assembly Board'; ['qxUslSets', 'qxUslMin', 'qxUslD'].forEach(i => { g(i).textContent = '—'; }); return; }
+    const eff = std * 60 / (T * ppl) * 100, sets = work * 60 / T, ok = tgt > 0 && eff >= tgt;
+    b.className = 'result' + (tgt > 0 ? (ok ? ' good' : ' bad') : '');
+    g('qxUslEff').textContent = f(eff, 1) + '%';
+    g('qxUslSt').textContent = tgt > 0 ? (ok ? `✅ Đạt mục tiêu ${f(tgt, 1)}% (hơn ${f(eff - tgt, 1)}%)` : `❌ Chưa đạt mục tiêu ${f(tgt, 1)}% (thiếu ${f(tgt - eff, 1)}%)`) : `${f(std, 3)} phút × 60 ÷ (${f(T, 1)} giây × ${f(ppl)} người)`;
+    g('qxUslSets').textContent = '≈ ' + f(sets, 1) + ' bộ';
+    g('qxUslMin').textContent = f(sets * std, 1) + ' phút';
+    const dlt = tt ? T - tt : 0;
+    g('qxUslD').textContent = tt ? (Math.abs(dlt) < 0.05 ? 'Đúng mục tiêu' : `${f(Math.abs(dlt), 1)} giây ${dlt > 0 ? 'chậm hơn' : 'nhanh hơn'}`) : '—';
+  }
+
+  /* ---------- Tab Nang suat: nut chon EAP / USL, chi hien phan can dung ---------- */
+  let pmode = ls('pm_qlxb_pmode') === 'USL' ? 'USL' : (ls('pm_qlxb_pmode') === 'EAP' ? 'EAP' : '');
+  let umode = ls('pm_qlxb_umode') === 'sec' ? 'sec' : 'target';
+  let selObs = null;
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `.qx-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 12px}.qx-seg button{background:#1b3554;border:1px solid #3b5575;color:#cfe2ff;border-radius:12px;min-height:46px;font-weight:700;font-size:15px}.qx-seg button.on{background:var(--blue);border-color:#6fb0ff;color:#fff}.qx-off{display:none!important}` }));
+  // Danh sach bo day chi hien dung Line dang chon (giu nguyen gia tri index cua app)
+  function filterSel() {
+    const s = g('sel'), d = G.data(); if (!s || !d.length || !pmode) return;
+    const want = d.map((r, i) => [r, i]).filter(([r]) => r.line === pmode); if (!want.length) return;
+    const prev = s.value;
+    s.innerHTML = want.map(([r, i]) => `<option value="${i}">${esc(r.fpnr)} · ${esc(r.name)} (${esc(r.line)})</option>`).join('');
+    s.value = want.some(([, i]) => String(i) === prev) ? prev : String(want[0][1]);
+    if (selObs) selObs.takeRecords();
+    if (s.value !== prev) s.dispatchEvent(new Event('change', { bubbles: true }));
+  }
+  function applyMode() {
+    const s = g('sel'), pe = g('people'); if (!s || !pe || !g('qxMode')) return;
+    const c2 = s.closest('.card'), c3 = pe.closest('.card'), isE = pmode === 'EAP', off = (el, on) => { if (el) el.classList.toggle('qx-off', !!on); };
+    const fld = id => g(id) && g(id).closest('.field');
+    document.querySelectorAll('#qxMode button').forEach(b => b.classList.toggle('on', b.dataset.m === pmode));
+    document.querySelectorAll('#qxUMode button').forEach(b => b.classList.toggle('on', b.dataset.u === umode));
+    off(fld('sel'), isE); off(fld('pLine'), isE);
+    c2.querySelectorAll(':scope > .result').forEach(r => off(r, isE));
+    c3.querySelectorAll('.field').forEach(x => { if (!x.contains(g('work')) && !x.contains(g('eff2')) && !x.closest('#qxUsl')) off(x, isE); });
+    c3.querySelectorAll(':scope > .result, :scope > .result-grid').forEach(r => off(r, isE || umode === 'sec'));
+    off(g('qxUMode'), isE); off(g('eapMulti'), !isE);
+    updUsl();
+  }
+  function setMode(m) { pmode = m; lsSet('pm_qlxb_pmode', m); filterSel(); applyMode(); }
+  function setUMode(u) { umode = u; lsSet('pm_qlxb_umode', u); applyMode(); }
+  function mountPerf() {
+    const s = g('sel'), pe = g('people'); if (!s || !pe || g('qxMode')) return;
+    const c2 = s.closest('.card'), c3 = pe.closest('.card'); if (!c2 || !c3) return;
+    if (!pmode) pmode = (G.data()[Number(s.value)] || {}).line === 'USL' ? 'USL' : 'EAP';
+    const m = document.createElement('div'); m.id = 'qxMode'; m.className = 'qx-seg'; m.innerHTML = '<button type="button" data-m="EAP">EAP</button><button type="button" data-m="USL">USL</button>';
+    const u = document.createElement('div'); u.id = 'qxUMode'; u.className = 'qx-seg'; u.innerHTML = '<button type="button" data-u="target">Nhập hiệu suất yêu cầu</button><button type="button" data-u="sec">Nhập giây cài máy</button>';
+    c2.querySelector('h2').after(m); c3.querySelector('h2').after(u);
+    m.addEventListener('click', e => { const b = e.target.closest('[data-m]'); if (b) setMode(b.dataset.m); });
+    u.addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (b) setUMode(b.dataset.u); });
+    selObs = new MutationObserver(() => { filterSel(); updUsl(); }); selObs.observe(s, { childList: true });
+    filterSel(); applyMode();
+  }
+
+  /* ---------- Noi dung & khoi chay ---------- */
+  function renderAll() { renderHO(); renderTK(); renderEM(); renderSide(); annotate(); renderCat(); }
+  function init() {
+    if (!mount()) return;
+    g('qxHoDate').value = today(); g('qxHoBy').value = G.me();
+    g('qxHoSave').addEventListener('click', saveHO); g('qxTkSave').addEventListener('click', saveTK);
+    g('qxHoF').addEventListener('change', renderHO); g('qxTkF').addEventListener('change', renderTK);
+    ['qxEmY', 'qxEmS', 'qxEmO', 'qxEmL'].forEach(i => g(i).addEventListener('change', renderEM)); g('qxEmQ').addEventListener('input', renderEM);
+    setupSide(); buildNav(); setupQuick(); mountCat(); mountSettings(); mountUsl(); mountPerf();
+    if (typeof window.showPage === 'function' && !window.showPage._qx) {
+      const sp = window.showPage;
+      window.showPage = function (id) {
+        sp.apply(this, arguments);
+        const a = activeId(); closeSide();
+        if (a === 'handover') { g('qxHoBy').value = g('qxHoBy').value || G.me(); renderHO(); } else if (a === 'task') renderTK(); else if (a === 'emp') renderEM(); else if (a === 'harness') annotate();
+        renderSide(); layoutNav();
+      };
+      window.showPage._qx = 1;
+    }
+    const hi = g('hInfo'); if (hi) new MutationObserver(annotate).observe(hi, { childList: true });
+    fetch('./config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { CFGJ = j || {}; sync(); if (g('qxNotesUrl') && !g('qxNotesUrl').value) g('qxNotesUrl').value = NURL(); if (NURL()) loadNotes(false); }).catch(() => { sync(); if (NURL()) loadNotes(false); });
+    setInterval(() => { if (!document.hidden) sync(); }, 60000);
+    window.addEventListener('online', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    renderAll(); setSync(url() ? '⌛ Đang đồng bộ…' : '💾 Chỉ lưu trên máy này (chưa cấu hình đồng bộ)', !url());
+    console.log('[QLXB] da nap');
+  }
+  init();
+})();
