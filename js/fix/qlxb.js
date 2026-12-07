@@ -142,19 +142,34 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   const CK = () => load('pm_qlxb_ck', {});
   const copyTxt = async txt => { try { await navigator.clipboard.writeText(txt); } catch (er) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); } };
   const progTxt = n => { const c = n.querySelectorAll('.qx-ck input:checked').length, all = n.querySelectorAll('.qx-ck').length; n.querySelector('.qx-prog').textContent = `${c}/${all} mục đã hướng dẫn`; };
-  // Du lieu Sheet (neu co) thay the du lieu co san cua bo day do; diem chu y tu nhap them luon duoc giu
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `.qx-img{display:block;max-width:100%;max-height:180px;border-radius:10px;margin-top:6px;border:1px solid var(--line);cursor:zoom-in}.qx-mk{background:#f2d04b;color:#1b1500;border-radius:4px;padding:0 3px;font-weight:700}.qx-tools{display:block;margin-top:4px;font-size:12px}.qx-tools a{color:#7fb8ff;margin-right:12px}.qx-tx{flex:1;min-width:0;overflow-wrap:anywhere}.qx-edit{margin:8px 0}.qx-prev .qx-img{max-height:140px}` }));
+  const fmtT = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<mark class="qx-mk">$1</mark>');
+  const plainT = n => (n.p ? n.p + ': ' : '') + String(n.t).replace(/\*\*/g, '');
+  let edImg = '';
+  // Du lieu Sheet (neu co) thay the du lieu co san cua bo day do; diem chu y nhap them / da sua luon duoc giu
   function notesOf(code) {
-    const sh = SHEETN[code] && SHEETN[code].notes.length ? SHEETN[code].notes.map(n => ({ k: 'c' + hash(n.t), l: n.l, t: n.t, p: n.p })) : (SEED_HN[code] || []).map(([l, t], i) => ({ k: 's' + i, l, t }));
-    return [...sh, ...list('hnote').filter(n => n.code === code).map(n => ({ k: n.id, l: n.l, t: n.t, p: n.p, id: n.id }))].sort((x, y) => 'NQB'.indexOf(x.l) - 'NQB'.indexOf(y.l));
+    const hn = list('hnote').filter(n => n.code === code), ovs = new Set(hn.filter(n => n.ov).map(n => n.ov));
+    const base = SHEETN[code] && SHEETN[code].notes.length ? SHEETN[code].notes.map(n => ({ k: 'c' + hash(n.t), l: n.l, t: n.t, p: n.p, img: n.img })) : (SEED_HN[code] || []).map(([l, t], i) => ({ k: 's' + i, l, t }));
+    return [...base.filter(n => !ovs.has(n.k)), ...hn.filter(n => !n.hide).map(n => ({ k: n.id, l: n.l || 'Q', t: n.t || '', p: n.p, img: n.img, id: n.id, ov: n.ov }))].sort((x, y) => 'NQB'.indexOf(x.l) - 'NQB'.indexOf(y.l));
+  }
+  function editForm(code, n) {
+    const o = n || { l: 'Q', p: '', t: '', img: '' }, ov = n ? (n.id ? (n.ov || '') : n.k) : '';
+    return `<div class="qx-edit hcard" data-code="${code}" data-id="${esc(o.id || '')}" data-ov="${esc(ov)}">
+      <div class="row2"><div class="field"><select data-ed-lv>${['Q', 'N', 'B'].map(k => `<option value="${k}"${o.l === k ? ' selected' : ''}>${LV[k][0]}</option>`).join('')}</select></div><div class="field"><input data-ed-pos placeholder="Vị trí / chi tiết (nếu có)" value="${esc(o.p || '')}"></div></div>
+      <div class="field"><textarea data-ed-tx placeholder="Hay làm sai gì, cần làm thế nào…" style="min-height:90px;font-size:15px">${esc(o.t || '')}</textarea></div>
+      <div class="hint" style="margin:0 0 6px">Bôi đen một đoạn chữ rồi bấm 🖍 để tô nổi bật cho công nhân chú ý.</div>
+      <div class="qx-acts"><button class="btn secondary" data-ed="hl" type="button">🖍 Tô nổi bật</button><label class="btn secondary" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 Chọn ảnh<input type="file" accept="image/*" hidden data-ed-file></label><button class="btn secondary" data-ed="url" type="button">🔗 Link ảnh</button></div>
+      <div class="qx-prev">${o.img ? `<img class="qx-img" src="${esc(o.img)}">` : ''}</div>
+      <div class="qx-acts"><button class="btn" data-ed="save" type="button">Lưu</button><button class="btn secondary" data-ed="cancel" type="button">Hủy</button><button class="btn-del" data-ed="rmimg" type="button">Bỏ ảnh</button></div><div class="msg err qx-edmsg"></div></div>`;
   }
   function noteInner(code) {
-    const notes = notesOf(code), ck = CK()[code] || {}, done = notes.filter(n => ck[n.k]).length, errs = topErr(code);
+    const notes = notesOf(code), ck = CK()[code] || {}, done = notes.filter(n => ck[n.k]).length, errs = topErr(code), can_ = G.can('report');
     const errHtml = errs.length ? `<div style="margin-top:12px"><b style="font-size:13px">📊 Lỗi hay gặp ở bộ dây này (theo báo cáo)</b>${errs.map(([c, q]) => { const gd = guideFor(c);
       return `<div class="hcard" style="margin:6px 0"><div class="hrow"><b>${esc(c)} ${esc(G.dname(c))}</b><span class="pill er">×${f(q)}</span></div>${gd ? `<div class="hint" style="margin:6px 0 0"><span class="qx-g">✔ Làm đúng:</span> ${esc(gd[1])}<br><span class="qx-b">✖ Hay sai:</span> ${esc(gd[2])}<br><b>Khắc phục:</b> ${esc(gd[3])}</div>` : ''}</div>`; }).join('')}</div>` : '';
-    const form = G.can('report') ? `<div style="margin-top:12px"><b style="font-size:13px">＋ Thêm điểm chú ý</b><div class="row2"><div class="field"><select data-qx-lv><option value="Q">Quan trọng</option><option value="N">Nguy hiểm</option><option value="B">Lưu ý</option></select></div><div class="field"><input data-qx-pos placeholder="Vị trí / chi tiết (nếu có)"></div></div><div class="field"><input data-qx-tx placeholder="Hay làm sai gì, cần làm thế nào…"></div><button class="btn secondary" data-qx-add type="button" style="min-height:40px">Lưu điểm chú ý</button></div>` : '';
     return `<div class="hrow"><b style="font-size:13px">⚠️ Điểm chú ý khi làm / hướng dẫn</b><span class="cdate qx-prog">${done}/${notes.length} mục đã hướng dẫn</span></div><div class="hint" style="margin:4px 0">Sắp theo mức độ. Tick từng mục khi đã hướng dẫn xong cho công nhân.</div>` +
-      (notes.length ? notes.map(n => `<label class="qx-n qx-ck"><input type="checkbox" data-qx-ck="${esc(n.k)}"${ck[n.k] ? ' checked' : ''}><span class="pill ${LV[n.l][1]}">${LV[n.l][0]}</span><span>${n.p ? `<b>${esc(n.p)}:</b> ` : ''}${esc(n.t)}${n.id && G.admin() ? ` <a href="#" data-qx-del="${n.id}" style="color:#ff9ca2">xóa</a>` : ''}</span></label>`).join('') : '<div class="hint">Chưa có điểm chú ý.</div>') +
-      `<div class="qx-acts"><button class="btn secondary" data-qx-reset type="button">↺ Người mới (bỏ tick)</button><button class="btn secondary" data-qx-copy type="button">📋 Sao chép phiếu hướng dẫn</button></div>${errHtml}${form}`;
+      (notes.length ? notes.map(n => `<label class="qx-n qx-ck" data-plain="${esc(plainT(n))}"><input type="checkbox" data-qx-ck="${esc(n.k)}"${ck[n.k] ? ' checked' : ''}><span class="pill ${LV[n.l][1]}">${LV[n.l][0]}</span><span class="qx-tx">${n.p ? `<b>${esc(n.p)}:</b> ` : ''}${fmtT(n.t)}${n.img ? `<img class="qx-img" src="${esc(n.img)}" alt="Ảnh minh họa" data-qx-zoom>` : ''}${can_ ? `<span class="qx-tools"><a href="#" data-qx-edit="${esc(n.k)}">✏️ sửa</a>${G.admin() ? `<a href="#" data-qx-del="${esc(n.k)}" style="color:#ff9ca2">xóa</a>` : ''}</span>` : ''}</span></label>`).join('') : '<div class="hint">Chưa có điểm chú ý.</div>') +
+      `<div class="qx-acts"><button class="btn secondary" data-qx-reset type="button">↺ Người mới (bỏ tick)</button><button class="btn secondary" data-qx-copy type="button">📋 Sao chép phiếu hướng dẫn</button></div>${errHtml}` +
+      (can_ ? '<button class="btn secondary" data-qx-new type="button" style="min-height:40px;margin-top:10px">＋ Thêm điểm chú ý</button>' : '');
   }
   function annotate() {
     const box = g('hInfo'); if (!box) return;
@@ -164,20 +179,67 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       card.insertAdjacentHTML('beforeend', `<div class="qx-note" data-code="${code}">${noteInner(code)}</div>`);
     });
   }
+  function zoom(src) {
+    let z = g('qxLb');
+    if (!z) { z = document.createElement('div'); z.id = 'qxLb'; z.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:1800;display:none;align-items:center;justify-content:center;padding:12px'; z.innerHTML = '<img style="max-width:100%;max-height:100%;border-radius:10px" alt="">'; z.addEventListener('click', () => { z.style.display = 'none'; }); document.body.append(z); }
+    z.firstChild.src = src; z.style.display = 'flex';
+  }
+  // Thu nho anh de luu gon (va de dong bo duoc): toi da 640px, uu tien <= 38.000 ky tu
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const u = URL.createObjectURL(file), im = new Image();
+      im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('anh')); };
+      im.onload = () => {
+        URL.revokeObjectURL(u); let w = Math.min(640, im.naturalWidth), q = .7, out = '';
+        for (let i = 0; i < 10; i++) {
+          const h = Math.max(1, Math.round(im.naturalHeight * w / im.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
+          c.getContext('2d').drawImage(im, 0, 0, w, h); out = c.toDataURL('image/jpeg', q);
+          if (out.length <= 38000) break; if (q > .4) q -= .1; else w = Math.round(w * .8);
+        }
+        res(out);
+      };
+      im.src = u;
+    });
+  }
+  const prevImg = f => { f.querySelector('.qx-prev').innerHTML = edImg ? `<img class="qx-img" src="${esc(edImg)}">` : ''; };
   document.addEventListener('click', async e => {
-    const a = e.target.closest('[data-qx-add],[data-qx-del],[data-qx-reset],[data-qx-copy]'); if (!a) return;
+    const a = e.target.closest('[data-qx-new],[data-qx-edit],[data-qx-del],[data-qx-reset],[data-qx-copy],[data-qx-zoom],[data-ed]'); if (!a) return;
     e.preventDefault();
-    if (a.dataset.qxDel !== undefined) { if (confirm('Xóa điểm chú ý này?')) { del('hnote', a.dataset.qxDel); redoHarness(); } return; }
-    const n = a.closest('.qx-note'), code = n.dataset.code;
+    if (a.hasAttribute('data-qx-zoom')) { zoom(a.src); return; }
+    const n = a.closest('.qx-note'); if (!n) return;
+    const code = n.dataset.code;
+    if (a.hasAttribute('data-qx-new')) { edImg = ''; a.outerHTML = editForm(code); return; }
+    if (a.hasAttribute('data-qx-edit')) { const nt = notesOf(code).find(x => x.k === a.dataset.qxEdit); if (nt) { edImg = nt.img || ''; a.closest('.qx-ck').outerHTML = editForm(code, nt); } return; }
+    if (a.dataset.qxDel !== undefined) {
+      const nt = notesOf(code).find(x => x.k === a.dataset.qxDel); if (!nt || !confirm('Xóa điểm chú ý này?')) return;
+      if (nt.id && !nt.ov) del('hnote', nt.id); else put('hnote', nt.id ? { ...db.hnote[nt.id], hide: true } : { code, ov: nt.k, hide: true, by: G.me() });
+      redoHarness(); return;
+    }
     if (a.hasAttribute('data-qx-reset')) { const all = CK(); all[code] = {}; lsSet('pm_qlxb_ck', JSON.stringify(all)); n.querySelectorAll('.qx-ck input').forEach(i => { i.checked = false; }); progTxt(n); return; }
     if (a.hasAttribute('data-qx-copy')) {
       const title = (n.closest('.hcard').querySelector('b') || {}).textContent || code;
-      const rows = [...n.querySelectorAll('.qx-ck')].map((r, i) => `${i + 1}. [${r.querySelector('.pill').textContent}] ${r.querySelector('span:last-child').textContent.replace(/\s*xóa$/, '')}`);
+      const rows = [...n.querySelectorAll('.qx-ck')].map((r, i) => `${i + 1}. [${r.querySelector('.pill').textContent}] ${r.dataset.plain}`);
       await copyTxt(`PHIẾU HƯỚNG DẪN — ${title}\n${rows.join('\n') || '(chưa có điểm chú ý)'}`);
       const o = a.textContent; a.textContent = '✔ Đã sao chép'; setTimeout(() => { a.textContent = o; }, 1800); return;
     }
-    const tx = n.querySelector('[data-qx-tx]').value.trim(); if (!tx) return;
-    put('hnote', { code, l: n.querySelector('[data-qx-lv]').value, p: n.querySelector('[data-qx-pos]').value.trim(), t: tx, by: G.me() }); redoHarness();
+    const fm = a.closest('.qx-edit'), ed = a.dataset.ed, msg = fm.querySelector('.qx-edmsg');
+    if (ed === 'cancel') redoHarness();
+    else if (ed === 'hl') {
+      const ta = fm.querySelector('[data-ed-tx]'), s = ta.selectionStart, en = ta.selectionEnd;
+      if (s === en) { msg.textContent = 'Hãy bôi đen đoạn chữ cần tô trước'; return; }
+      msg.textContent = ''; ta.value = ta.value.slice(0, s) + '**' + ta.value.slice(s, en) + '**' + ta.value.slice(en); ta.focus();
+    } else if (ed === 'url') { const u = prompt('Dán link ảnh, hoặc đường dẫn ảnh trong dự án (ví dụ img/giac-tui-khi.jpg):', edImg.startsWith('data:') ? '' : edImg); if (u && u.trim()) { edImg = u.trim(); prevImg(fm); } }
+    else if (ed === 'rmimg') { edImg = ''; prevImg(fm); }
+    else if (ed === 'save') {
+      const tx = fm.querySelector('[data-ed-tx]').value.trim(); if (!tx) { msg.textContent = '❌ Nhập nội dung điểm chú ý'; return; }
+      const rec = { code, l: fm.querySelector('[data-ed-lv]').value, p: fm.querySelector('[data-ed-pos]').value.trim(), t: tx, img: edImg, by: G.me() };
+      if (fm.dataset.id) rec.id = fm.dataset.id; if (fm.dataset.ov) rec.ov = fm.dataset.ov;
+      put('hnote', rec); edImg = ''; redoHarness();
+    }
+  });
+  document.addEventListener('change', async e => {
+    const i = e.target.closest('[data-ed-file]'); if (!i || !i.files[0]) return;
+    const fm = i.closest('.qx-edit'); try { edImg = await shrink(i.files[0]); prevImg(fm); } catch (er) { fm.querySelector('.qx-edmsg').textContent = '❌ Không đọc được ảnh này'; } i.value = '';
   });
   document.addEventListener('change', e => {
     const i = e.target.closest('[data-qx-ck]'); if (!i) return;
@@ -188,7 +250,8 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
 
   /* ---------- Danh muc bo day (tim ma / ten Anh / ten Viet) + du lieu tu Google Sheets ---------- */
   let SHEETN = load('pm_qlxb_hcsv', {}); // { ma: { grp, en, vn, notes: [{l, p, t}] } }
-  let openCat = '';
+  let openCat = '', hmode = ls('pm_qlxb_hmode') === 'USL' ? 'USL' : 'EAP';
+  const lineOf = code => { const k = kidsOf(code)[0]; return k ? String(k.line || '').toUpperCase() : ''; };
   const NURL = () => ls('pm_qlxb_notes_url') || CFGJ.qlxbNotesUrl || '';
   const hash = s => { let h = 5381; for (const c of String(s)) h = ((h << 5) + h + c.charCodeAt(0)) | 0; return (h >>> 0).toString(36); };
   const lvOf = v => { const x = nrm(v); return x.includes('nguy') ? 'N' : x.includes('quan') ? 'Q' : 'B'; };
@@ -206,13 +269,13 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const all = csvRows(text), hi = all.findIndex(r => r.some(x => /^(ma|code)/.test(nrm(x).trim())) && r.some(x => nrm(x).includes('diem chu y')));
     if (hi < 0) throw new Error('Không thấy dòng tiêu đề (cần cột MÃ và ĐIỂM CHÚ Ý)');
     const head = all[hi].map(x => nrm(x).trim()), col = re => head.findIndex(x => re.test(x));
-    const c = { code: col(/^(ma|code)/), grp: col(/nhom|group/), en: col(/ten anh|english|^en$/), vn: col(/ten viet|tieng viet|^vn$|mo ta/), lv: col(/muc|level/), pos: col(/vi tri|position/), txt: col(/diem chu y|ghi chu|note|noi dung/) };
+    const c = { code: col(/^(ma|code)/), grp: col(/nhom|group/), en: col(/ten anh|english|^en$/), vn: col(/ten viet|tieng viet|^vn$|mo ta/), lv: col(/muc|level/), pos: col(/vi tri|position/), txt: col(/diem chu y|ghi chu|note|noi dung/), img: col(/^(anh|hinh|image|img)/) };
     const out = {};
     all.slice(hi + 1).forEach(r => {
       const code = ((r[c.code] || '').toUpperCase().match(/BM4O\d{3}/) || [])[0]; if (!code) return;
       const o = out[code] || (out[code] = { grp: '', en: '', vn: '', notes: [] }), v = i => i >= 0 ? (r[i] || '').trim() : '';
       o.grp = o.grp || v(c.grp); o.en = o.en || v(c.en); o.vn = o.vn || v(c.vn);
-      const tx = v(c.txt); if (tx) o.notes.push({ l: lvOf(v(c.lv)), p: v(c.pos), t: tx });
+      const tx = v(c.txt); if (tx) o.notes.push({ l: lvOf(v(c.lv)), p: v(c.pos), t: tx, img: v(c.img) });
     });
     if (!Object.keys(out).length) throw new Error('Không có dòng dữ liệu hợp lệ');
     return out;
@@ -230,13 +293,16 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   function renderCat() {
     const box = g('qxCatList'); if (!box) return;
     const q = nrm(g('qxCatQ').value.trim()), fl = g('qxCatF').value;
-    const L = catCodes().map(c => ({ c, m: meta(c), n: notesOf(c) })).filter(x => (!q || nrm(`${x.c} ${x.m.en} ${x.m.vn} ${x.m.grp}`).includes(q)) && (!fl || (fl === 'none' ? !x.n.length : x.n.some(n => n.l === fl))));
+    const all = catCodes().map(c => ({ c, m: meta(c), n: notesOf(c), ln: lineOf(c) })), noData = !G.data().length, cnt = { EAP: 0, USL: 0 };
+    all.forEach(x => { if (cnt[x.ln] !== undefined) cnt[x.ln]++; });
+    document.querySelectorAll('#qxHMode button').forEach(b => { b.classList.toggle('on', b.dataset.hm === hmode); b.textContent = `${b.dataset.hm} · ${cnt[b.dataset.hm]}`; });
+    const L = all.filter(x => (q || noData || x.ln === hmode) && (!q || nrm(`${x.c} ${x.m.en} ${x.m.vn} ${x.m.grp}`).includes(q)) && (!fl || (fl === 'none' ? !x.n.length : x.n.some(n => n.l === fl))));
     const src = box.parentElement.querySelector('.qx-src'); if (src) src.textContent = Object.keys(SHEETN).length ? `Google Sheets (${Object.keys(SHEETN).length} bộ dây) + bổ sung` : 'Dữ liệu có sẵn + bổ sung';
     box.innerHTML = L.length ? L.map(x => {
       const lv = x.n.some(n => n.l === 'N') ? 'N' : x.n.some(n => n.l === 'Q') ? 'Q' : 'B', ks = kidsOf(x.c), open = openCat === x.c;
       return `<div class="hcard" data-cat="${x.c}"><div class="hrow" data-cat-t style="cursor:pointer"><span><span class="pill wn" style="margin-right:6px">${esc(x.m.grp)}</span><b style="color:#a78bfa;font-size:16px">${x.c}</b></span>${x.n.length ? `<span class="pill ${LV[lv][1]}">${LV[lv][0]}</span>` : '<span class="pill wn">Chưa có</span>'}</div>
         <div style="font-weight:700;margin-top:4px">${esc(x.m.en)}</div>${x.m.vn ? `<div class="hint" style="margin:2px 0 0">${esc(x.m.vn)}</div>` : ''}
-        <div class="hint" style="margin:4px 0 0">${ks.length} FPNR con • ${x.n.length} điểm chú ý</div>
+        <div class="hint" style="margin:4px 0 0">${x.ln ? x.ln + ' • ' : ''}${ks.length} FPNR con • ${x.n.length} điểm chú ý</div>
         <button type="button" class="tg" data-cat-t style="margin-top:6px">${open ? 'Thu gọn ▴' : 'Chi tiết ›'}</button>
         ${open ? `<div class="qx-det">${x.m.loc ? `<div class="hint">📍 ${esc(x.m.loc)}</div>` : ''}${ks.length ? `<div class="hint">FPNR con: ${ks.map(k => esc(k.fpnr)).join(' · ')}</div>` : ''}<button class="btn secondary" data-cat-map type="button" style="min-height:38px;margin:4px 0">🗺 Xem vị trí trên xe</button><div class="qx-note" data-code="${x.c}">${noteInner(x.c)}</div></div>` : ''}</div>`;
     }).join('') : '<div class="empty">Không tìm thấy bộ dây phù hợp</div>';
@@ -244,10 +310,11 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   function mountCat() {
     const hs = g('harness'); if (!hs || g('qxCat')) return;
     const c = document.createElement('div'); c.className = 'card tc t-har'; c.id = 'qxCat';
-    c.innerHTML = `<h2>📚 Danh mục bộ dây &amp; điểm chú ý</h2><div class="field"><input id="qxCatQ" type="search" placeholder="Tìm mã BM4Oxxx, tên Anh, tên Việt…" autocomplete="off"></div>
+    c.innerHTML = `<h2>📚 Danh mục bộ dây &amp; điểm chú ý</h2><div class="qx-seg" id="qxHMode"><button type="button" data-hm="EAP">EAP</button><button type="button" data-hm="USL">USL</button></div><div class="field"><input id="qxCatQ" type="search" placeholder="Tìm mã BM4Oxxx, tên Anh, tên Việt…" autocomplete="off"></div>
       <div class="row2">${F('Lọc', '<select id="qxCatF"><option value="">Tất cả</option><option value="N">Có điểm Nguy hiểm</option><option value="Q">Có điểm Quan trọng</option><option value="none">Chưa có điểm chú ý</option></select>')}<div class="field"><label>Nguồn dữ liệu</label><div class="hint qx-src" style="margin:12px 0 0"></div></div></div><div id="qxCatList"></div>`;
     const hd = hs.querySelector('.heading'); if (hd) hd.after(c); else hs.prepend(c);
     g('qxCatQ').addEventListener('input', renderCat); g('qxCatF').addEventListener('change', renderCat);
+    g('qxHMode').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (b) { hmode = b.dataset.hm; lsSet('pm_qlxb_hmode', hmode); openCat = ''; renderCat(); } });
     c.addEventListener('click', e => {
       const card = e.target.closest('[data-cat]'); if (!card) return; const code = card.dataset.cat;
       if (e.target.closest('[data-cat-t]')) { openCat = openCat === code ? '' : code; renderCat(); }
