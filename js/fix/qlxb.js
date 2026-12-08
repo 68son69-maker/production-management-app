@@ -3,7 +3,7 @@
 (function qlxb() {
   // >>> DÁN LINK APPS SCRIPT (kết thúc bằng /exec) VÀO ĐÂY MỘT LẦN: Bàn giao ca, Giao việc, Điểm chú ý sẽ tự đồng bộ cho MỌI tài khoản, không cần cấu hình từng máy.
   const QLXB_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbwSRnBWDeSzQOrIjiEXZOVZU4stQO7mC_ltM95R_7CA76B_CuMVEyLQ7TM3_cegXrs2-Q/exec';
-  const EMPAPI_URL_DEFAULT = ''; // >>> DÁN LINK APPS SCRIPT CỦA FILE SHEET NHÂN VIÊN (/exec) VÀO ĐÂY: lưu ảnh nhân viên + theo dõi vắng / thái độ / sáng kiến
+  const EMPAPI_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbweIqIpj20MFuUWmpnC92siFJCdjnNovPtSJ8WYPdrQUWg78P07TH-9d_9WMGzWPbe-nw/exec'; // >>> DÁN LINK APPS SCRIPT CỦA FILE SHEET NHÂN VIÊN (/exec) VÀO ĐÂY: lưu ảnh nhân viên + theo dõi vắng / thái độ / sáng kiến
   const QLXB_TOKEN_DEFAULT = ''; // chỉ điền nếu trong Apps Script bạn có đặt TOKEN
   const SEED_HN = {"BM4O050":[["Q","Kiểm tra giắc tựa tay trước khi đóng ghế."],["Q","Dây đi qua khớp gập dễ bị kẹp — kiểm tra chiều dài dư."],["B","Nghe tiếng “tách” khi cắm giắc."]],"BM4O055":[["N","Giắc túi khí: không bấm cos lại, kiểm tra khóa giắc 100%."],["Q","Không để dây túi khí lẫn với dây loa / đèn."],["Q","Đối chiếu đúng FPNR BM4O055 và BM4O056 theo vị trí trái / phải."]],"BM4O060":[["Q","Kiểm tra chiều dây đèn cửa, tránh kéo căng khi đóng cửa."],["Q","Đối chiếu FPNR BM4O060 / BM4O061 đúng bên."],["B","Thử sáng đèn sau khi lắp."]],"BM4O070":[["Q","Dây PHUD mảnh — không kéo, không gập góc nhọn."],["Q","Kiểm tra giắc hiển thị trước khi lắp taplo."],["B","Bọc chống xước cho đầu giắc."]],"BM4O090":[["Q","Giắc cảm biến nhỏ — bấm cos đúng cữ, kiểm tra lực kéo."],["Q","Không để dây cảm biến chạm nguồn nhiệt."],["B","Dán nhãn nhánh cảm biến trước khi đóng gói."]],"BM4O110":[["Q","Kiểm tra cực + / − của loa, sai cực gây rè tiếng."],["Q","Giắc loa phải nghe tiếng “tách”."],["B","Dây loa không đi chung bó với dây nguồn lớn."]],"BM4O080":[["Q","Đối chiếu FPNR BM4O080 / BM4O081 theo vị trí."],["Q","Dây taplo nhiều nhánh — tách nhánh trước khi lắp."],["B","Kiểm tra bọc chống ồn trước khi đóng taplo."]],"BM4O120":[["Q","Dây cản trước đi ngoài khoang — kiểm tra bọc chống nước, chống mài."],["Q","Kiểm tra giắc cảm biến / đèn trên cản trước."],["B","Chiều dài dư vừa đủ để tháo cản khi bảo dưỡng."]],"BM4O130":[["Q","Kiểm tra bọc chống nước cho dây cản sau."],["Q","Giắc đèn / cảm biến cản sau phải khóa chắc."],["B","Không để dây chạm mép kim loại sắc."]],"BM4O240":[["Q","Bó dây frontend lớn — tách nhánh theo bản vẽ trước khi lắp."],["Q","Kiểm tra màu dây và chiều dài từng nhánh."],["B","Cố định bó dây, tránh cọ vào khung."]],"BM4O230":[["N","Kiểm tra giắc taplo: đủ pin, nghe tiếng “tách”, không cong chân."],["Q","Đối chiếu bảng màu dây theo rev mới — dây cùng tông dễ nhầm."],["Q","Đo chiều dài nhánh đồng hồ trước khi bọc."]],"BM4O360":[["Q","Dây trần xe dài — đo chiều dài, tránh dư dây gây võng trần."],["Q","Kiểm tra giắc đèn trần và loa trần theo từng FPNR BM4O360–BM4O367."],["B","Bọc chống ồn đúng vị trí trước khi đóng trần."]],"BM4O020":[["Q","Dây ghế sau đi qua khớp gập — kiểm tra không bị kẹp khi gập ghế."],["Q","Đối chiếu FPNR BM4O020 / BM4O021 đúng bên."],["B","Kiểm tra giắc sưởi ghế (nếu có) trước khi đóng gói."]],"BM4O030":[["Q","Dây ghế tài xế nhiều chức năng — tách nhánh chỉnh điện, sưởi, túi khí."],["N","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["N","Giắc túi khí ghế: kiểm tra khóa 100%, không bấm cos lại."]],"BM4O040":[["N","Đối chiếu FPNR BM4O040–BM4O043 với BOM BM4O340–BM4O351, tránh nhầm ghế tài."],["Q","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["B","Kiểm tra giắc sưởi / cảm biến ghế trước khi đóng gói."]],"BM4O140":[["Q","Dây bảng điều khiển trung tâm đi sát cần số — kiểm tra không bị kẹp."],["Q","Kiểm tra giắc USB / sạc / nút bấm trung tâm."],["B","Bọc chống ồn đúng vị trí."]],"BM4O190":[["Q","Dây cửa đi qua ống cao su bản lề — kiểm tra bọc chống nước."],["Q","Kiểm tra giắc kính, khóa, loa cửa sau bên phải."],["Q","Đối chiếu FPNR BM4O190 / BM4O191, tránh nhầm cửa trái."]],"BM4O180":[["Q","Dây cửa đi qua ống cao su bản lề — kiểm tra bọc chống nước."],["Q","Kiểm tra giắc kính, khóa, loa cửa sau bên trái."],["Q","Đối chiếu FPNR BM4O180 / BM4O181, tránh nhầm cửa phải."]],"BM4O250":[["Q","Kiểm tra dây cửa: kính, gương, khóa, loa — đủ nhánh theo FPNR BM4O250–BM4O253."],["N","Kiểm tra cos cửa tài xế: bấm đúng cữ, kéo thử không tuột."],["Q","Bọc chống nước tại ống cao su bản lề, không để nước vào giắc."]],"BM4O260":[["Q","Kiểm tra dây cửa: kính, gương, khóa, loa."],["Q","Kiểm tra cos: bấm đúng cữ, kéo thử không tuột."],["Q","Bọc chống nước tại ống cao su bản lề."]],"BM4O340":[["N","Đối chiếu FPNR BM4O040–BM4O043 với BOM BM4O340–BM4O351, tránh nhầm ghế tài."],["Q","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["B","Kiểm tra giắc sưởi / cảm biến ghế trước khi đóng gói."]]};
   const SEED_CAT = {"BM4O050":["Adapter","ADAPTER MAL","Kết nối tựa tay hàng ghế sau"],"BM4O055":["Adapter","ADAPTER AIRBAG","Túi khí hàng ghế sau"],"BM4O060":["Adapter","ADAPTER LIGHT CARPET RIGHT","Đèn chiếu sáng cửa hông xe"],"BM4O070":["Adapter","ADAPTER PHUD","Bảng thông số hiển thị trên kính chắn gió"],"BM4O090":["Adapter","ADAPTER SOLARSENSOR","Kết nối cảm biến nhiệt độ, độ ẩm"],"BM4O110":["Adapter","ADAPTER AUDIO","Kết nối với loa"],"BM4O080":["Adapter","ADAPTER TOPPERPAD","Tính năng trong khoang taplo"],"BM4O120":["Khác","FRONT BUMPER","Cản trước"],"BM4O130":["Khác","REAR BUMPER","Cản sau"],"BM4O240":["Khác","FRONTEND","Dây điện trước khoang taplo"],"BM4O230":["Khác","COCKPIT","Táp lô"],"BM4O360":["Khác","DACH AUDIO","Trần xe"],"BM4O020":["Ghế","REAR SEAT","Ghế sau"],"BM4O030":["Ghế","SEAT L (DRIVER SEAT)","Ghế tài xế"],"BM4O040":["Ghế","SEAT R (PASSENGER SEAT)","Ghế hành khách"],"BM4O140":["Khác","CENTER CONSOLE","Bảng điều khiển trung tâm (giữa ghế tài và ghế hành khách)"],"BM4O190":["Cửa","REAR DOOR PASSENGER","Cửa sau bên phải"],"BM4O180":["Cửa","REAR DOOR DRIVER","Cửa sau bên trái"],"BM4O250":["Cửa","DRIVER DOOR","Cửa tài xế"],"BM4O260":["Cửa","PASSENGER DOOR","Cửa hành khách"],"BM4O340":["Ghế","SEAT R (PASSENGER SEAT)","Ghế hành khách"]}; // ma: [nhom, ten Anh, ten Viet]
@@ -546,7 +546,37 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
 .qx-pc-tg{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.92);color:#0a6b3d;border:0;font-size:14px;padding:0;z-index:2}
 .qx-pc-info{padding:10px 16px 0;font-size:13px;color:#3b4a43;line-height:1.4}
 .qx-pt-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 0}.qx-pt-row div{background:#e8f7ee;border-radius:14px;padding:8px 4px;text-align:center}.qx-pt-row span{display:block;font-size:11px;color:#3d7a5a}.qx-pt-row b{font-size:15px;color:#0d2a1c}
-.qx-pd{margin:12px 12px 0;padding:12px;background:#101b2c;border-radius:16px;color:#e5eefc}` }));
+.qx-pd{margin:12px 12px 0;padding:12px;background:#101b2c;border-radius:16px;color:#e5eefc}
+.qx-mas{display:flex;gap:12px;align-items:flex-start}.qx-mc{flex:1;min-width:0}.qx-mc2{margin-top:30px}
+.qx-tl{position:relative;display:block;width:100%;margin:0 0 12px;border-radius:22px;overflow:hidden;background:linear-gradient(160deg,#1f7a63,#0b3d3a);box-shadow:0 8px 20px rgba(0,0,0,.35);cursor:pointer;color:#fff}
+.qx-tl img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%}
+.qx-tl-ph{position:absolute;inset:0;display:grid;place-items:center;font-size:44px;opacity:.7}
+.qx-tl::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,.65),rgba(0,0,0,0) 55%)}
+.qx-tl-badge{position:absolute;z-index:1;left:10px;top:10px;background:rgba(255,255,255,.92);color:#0d2a1c;border-radius:99px;padding:2px 9px;font-size:11px;font-weight:700;font-style:normal;line-height:1.6}
+.qx-tl-info{position:absolute;z-index:1;left:12px;right:12px;bottom:10px}.qx-tl-info b{display:block;font-size:14px;line-height:1.2;overflow-wrap:anywhere}.qx-tl-info small{display:block;font-size:11px;opacity:.85;margin-top:2px}
+.qx-ov{position:fixed;inset:0;z-index:1000;background:#fff;overflow-y:auto;overscroll-behavior:contain;color:#16231d}
+.qx-ov-hero{position:relative;height:min(52vh,420px);background:linear-gradient(160deg,#1f7a63,#0b3d3a);border-radius:0 0 28px 28px;overflow:hidden}
+.qx-ov-hero img{width:100%;height:100%;object-fit:cover;object-position:center 20%;display:block}.qx-ov-hero>span{display:grid;place-items:center;height:100%;font-size:80px}
+.qx-ov-back{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#0a6b3d;font-size:24px;line-height:1;padding:0}
+.qx-ov-cam{right:14px;bottom:14px}
+.qx-ov-body{padding:16px 16px 40px;max-width:640px;margin:0 auto}
+/* màu giống giao diện gốc: nền xanh navy, viền #263951, tiêu đề xanh dương, số xanh lá */
+.qx-tl{background:linear-gradient(145deg,#16263c,#111d2e);border:1px solid #263951;border-top:2px solid #4c9aff;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.qx-tl:active{border-color:#4c9aff}
+.qx-tl::after{background:linear-gradient(to top,rgba(11,18,32,.92),rgba(11,18,32,0) 60%)}
+.qx-tl-ph{color:#5aa0ff;opacity:.55}
+.qx-tl-badge{background:#153b35;color:#91e3c4;border:1px solid #286b5d}
+.qx-tl-info b{color:#edf4ff}.qx-tl-info small{color:#5aa0ff;opacity:1;font-weight:600}
+.qx-ov{background:radial-gradient(circle at 50% 0%,#19365d 0%,transparent 60%),#0b1220;color:#edf4ff}
+.qx-ov-hero{background:linear-gradient(145deg,#16263c,#111d2e);border-bottom:1px solid #263951;border-top:3px solid #4c9aff}
+.qx-ov-hero>span{color:#5aa0ff;opacity:.55}
+.qx-ov-back{background:rgba(11,18,32,.78);color:#cfe2ff;border:1px solid #3b5575}
+.qx-cam.qx-ov-cam{background:#2878e5;border:3px solid #0b1220;color:#fff}
+.qx-ov .qx-pc-name{color:#edf4ff}.qx-ov .qx-pc-sub{color:#5aa0ff}
+.qx-ov .qx-pc-tags span{background:#153b35;color:#91e3c4;border:1px solid #286b5d}
+.qx-ov .qx-pc-info{color:#9aacc4}.qx-ov .qx-pc-info a{color:#5aa0ff}
+.qx-ov .qx-pt-row div{background:#0d1828;border:1px solid #263951}.qx-ov .qx-pt-row span{color:#9aacc4}.qx-ov .qx-pt-row b{color:#3ee0a0}
+.qx-ov .qx-pd{border:1px solid #263951}` }));
   const T_ABS = 'Vắng nghỉ', T_ATT = 'Thái độ làm việc', T_INI = 'Sáng kiến';
   const trackOf = (id, y) => list('emptrack').filter(r => String(r.emp) === String(id) && (!y || String(r.date).startsWith(String(y))));
   const absDays = (id, y) => { const td = today(); return trackOf(id, y).filter(r => r.type === T_ABS && String(r.date) <= td).reduce((a, r) => a + (toNum(r.days) || 1), 0); };
@@ -567,19 +597,28 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     if (ss.options.length !== shs.length + 1) { const c = ss.value; ss.innerHTML = '<option value="">Tất cả ca</option>' + shs.map(s => `<option>${esc(s)}</option>`).join(''); ss.value = c; }
     const y = ys.value, q = nrm(g('qxEmQ').value.trim()), sh = ss.value, o = g('qxEmO').value;
     const ar = aa ? aa.value : '';
-    let L = empStats(y, '').filter(x => (!sh || x.shift === sh) && (!ar || (x.sx || {}).area === ar) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
+    const ALL = empStats(y, '');
+    let L = ALL.filter(x => (!sh || x.shift === sh) && (!ar || (x.sx || {}).area === ar) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
     L.sort(o === 'abs' ? (a, b) => absDays(b.id, y) - absDays(a.id, y) || b.def - a.def : o === 'name' ? (a, b) => a.name.localeCompare(b.name, 'vi') : (a, b) => b.def - a.def || String(a.name).localeCompare(String(b.name), 'vi'));
     const total = L.length, more = total > emLim; L = L.slice(0, emLim);
-    g('qxEmList').innerHTML = (L.length && !q && !ar ? '<div class="hint" style="margin:0 0 8px">Ảnh nhân viên chỉ tải khi bạn tìm tên/ID, chọn khu vực hoặc mở thẻ nhân viên (▸).</div>' : '') + (L.length ? L.map(x => {
-      const open = openEmp === x.id, s = x.sx || {}, ph = (q || ar || open || phSeen.has(x.id)) ? photoOf(x.id) : '', ab = absDays(x.id, y), ini = trackOf(x.id, y).filter(r => r.type === T_INI).length;
-      return `<div class="card qx-pc" data-emp="${esc(x.id)}"><div class="qx-pc-top"></div>
-      <button type="button" class="qx-pc-tg" data-em="toggle" aria-label="Mở / đóng">${open ? '▾' : '▸'}</button>
-      <div class="qx-pc-head"><div class="qx-ph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">` : '<span>👤</span>'}<label class="qx-cam" title="Cập nhật ảnh">📷<input type="file" accept="image/*" hidden data-emp-file></label></div>
-        <div class="qx-pc-id" data-em="toggle"><div class="qx-pc-name">${esc(x.name)}</div><div class="qx-pc-sub">${esc(s.title || 'Chưa có chức danh')}</div><div class="qx-pc-tags"><span>${esc(x.id)}</span>${x.shift ? `<span>${esc(shLabel(x.shift))}</span>` : ''}${s.area ? `<span>${esc(s.area)}</span>` : ''}</div></div></div>
-      ${infoHtml(x)}
-      <div class="qx-pt-row"><div><span>Vắng năm ${esc(y)}</span><b>${f(ab)} ngày</b></div><div><span>Lỗi</span><b>${f(x.def)}</b></div><div><span>Sáng kiến</span><b>${f(ini)}</b></div></div>
-      ${open ? `<div class="qx-pd">${detail(x, {}, y, {})}</div>` : ''}</div>`;
-    }).join('') + (more ? `<button type="button" class="btn secondary" id="qxEmMore" style="min-height:44px;margin:4px 0 10px">Xem thêm (${total - emLim} người nữa)</button>` : '') : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>');
+    const showPh = !!(q || ar), RA = [[1.3, 1.0, 1.18], [1.0, 1.3, 1.08]]; // tỉ lệ cao/rộng so le giữa 2 cột
+    const tileOf = (x, i) => {
+      const s = x.sx || {}, ph = (showPh || phSeen.has(x.id)) ? photoOf(x.id) : '', r = RA[i % 2][Math.floor(i / 2) % 3];
+      return `<div class="qx-tl" data-emp="${esc(x.id)}" data-em="toggle" role="button" tabindex="0" style="aspect-ratio:1/${r}">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">` : '<span class="qx-tl-ph">👤</span>'}<i class="qx-tl-badge">Lỗi ${f(x.def)}</i><div class="qx-tl-info"><b>${esc(x.name)}</b><small>${esc(s.title || 'Chưa có chức danh')}</small></div></div>`;
+    };
+    const ox = openEmp ? ALL.find(v => v.id === openEmp) : null;
+    const ovOf = x => {
+      const s = x.sx || {}, ph = photoOf(x.id), ab = absDays(x.id, y), ini = trackOf(x.id, y).filter(r => r.type === T_INI).length;
+      return `<div class="qx-ov" data-emp="${esc(x.id)}"><div class="qx-ov-hero">${ph ? `<img src="${esc(ph)}" alt="" decoding="async">` : '<span>👤</span>'}<button type="button" class="qx-ov-back" data-em="toggle" aria-label="Đóng">‹</button><label class="qx-cam qx-ov-cam" title="Cập nhật ảnh">📷<input type="file" accept="image/*" hidden data-emp-file></label></div>
+        <div class="qx-ov-body"><div class="qx-pc-name">${esc(x.name)}</div><div class="qx-pc-sub">${esc(s.title || 'Chưa có chức danh')}</div><div class="qx-pc-tags"><span>${esc(x.id)}</span>${x.shift ? `<span>${esc(shLabel(x.shift))}</span>` : ''}${s.area ? `<span>${esc(s.area)}</span>` : ''}</div>
+        ${infoHtml(x).replace('class="qx-pc-info"', 'class="qx-pc-info" style="padding:10px 0 0"')}
+        <div class="qx-pt-row" style="padding:10px 0 0"><div><span>Vắng năm ${esc(y)}</span><b>${f(ab)} ngày</b></div><div><span>Lỗi</span><b>${f(x.def)}</b></div><div><span>Sáng kiến</span><b>${f(ini)}</b></div></div>
+        <div class="qx-pd" style="margin:12px 0 0">${detail(x, {}, y, {})}</div></div></div>`;
+    };
+    g('qxEmList').innerHTML = (L.length && !showPh ? '<div class="hint" style="margin:0 0 8px">Ảnh nhân viên chỉ tải khi bạn tìm tên/ID, chọn khu vực hoặc mở thẻ nhân viên.</div>' : '') +
+      (L.length ? `<div class="qx-mas"><div class="qx-mc">${L.filter((_, i) => i % 2 === 0).map((x, k) => tileOf(x, k * 2)).join('')}</div><div class="qx-mc qx-mc2">${L.filter((_, i) => i % 2 === 1).map((x, k) => tileOf(x, k * 2 + 1)).join('')}</div></div>` +
+        (more ? `<button type="button" class="btn secondary" id="qxEmMore" style="min-height:44px;margin:4px 0 10px">Xem thêm (${total - emLim} người nữa)</button>` : '') : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>') +
+      (ox ? ovOf(ox) : '');
     if (emObs) { emObs.disconnect(); emObs = null; }
     const mb = g('qxEmMore');
     if (mb) {
@@ -587,6 +626,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       if ('IntersectionObserver' in window) { emObs = new IntersectionObserver(en => { if (en.some(t => t.isIntersecting)) { emObs.disconnect(); emObs = null; emLim += EM_STEP; renderEM(); } }, { rootMargin: '0px 0px 120px 0px' }); emObs.observe(mb); }
     }
   }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openEmp) { openEmp = ''; renderEM(); } });
   function detail(x, nt, y, ev) {
     const rows = trackOf(x.id, y).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.updated || 0) - (a.updated || 0));
     const sec = (t, ic, head) => { const L = rows.filter(r => r.type === t); return `<div style="margin:10px 0 4px"><b style="font-size:13px">${ic} ${t} ${head(L)}</b>${L.length ? L.slice(0, 10).map(r => `<div class="hint" style="margin:3px 0;color:#e5eefc">${fmtD(r.date)}${t === T_ABS ? ' · ' + f(toNum(r.days) || 1) + ' ngày' : ''} — ${esc(r.text || '')} <a href="#" data-em="trkdel" data-id="${esc(r.id)}" style="color:#ff9ca2">xóa</a></div>`).join('') : '<div class="hint">Chưa có.</div>'}</div>`; };
