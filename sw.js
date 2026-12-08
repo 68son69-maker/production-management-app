@@ -1,9 +1,8 @@
-const CACHE = 'pm-v6';
+const CACHE = 'pm-v7';
 const ASSETS = [
   './','./index.html','./manifest.webmanifest',
   './css/style.css',
-  './js/store.js','./js/core.js','./js/auth.js','./js/orders.js',
-  './js/harness.js','./js/accounts.js','./js/login.js','./js/auth-patch.js','./js/app.js',
+  './js/store.js','./js/core.js','./js/accounts.js','./js/auth-patch.js','./js/app.js',
   './js/fix/fix.js','./js/fix/series.js',
   './xe/cut.webp','./xe/top.webp','./xe/left.webp','./xe/right.webp'
 ];
