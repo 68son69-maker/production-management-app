@@ -1,5 +1,6 @@
-// auth-patch.js - BAN SACH CUOI CUNG - P0 + P1 - CHI CAN DAN 1 LAN, KHONG SUA LE TE NUA
-// Tu dong lay Link + Token, khong can nhap tay, may nao mo len cung chay
+// auth-patch.js - đăng nhập Team Lead qua Google Sheet, tự lấy Link + Token, chỉnh hiển thị
+// Nạp sau core.js. Hàm kéo báo cáo (pullReportsP0) được định nghĩa trong fix/fix.js.
+// Thêm / xóa / cấp lại mật khẩu tài khoản: nút "Thêm" nằm trong accounts.js, nút trong danh sách nằm ở đây.
 
 const CFG_P0 = {
   SHEET_CSV: 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSMJYnJ9kIR3DBgEQOag2Sk4ERaa5g9pRgoktySd2wMTvr8er8dfnt-UK6lsJnnp37SERJFVdV1a4h9/pub?output=csv',
@@ -8,7 +9,7 @@ const CFG_P0 = {
   SALT: 'DAVSON-2026-'
 };
 
-// ===== CAU HINH MAC DINH - CO NGAY KHI MO APP, KHONG DOI TAI config.json =====
+// ===== CẤU HÌNH MẶC ĐỊNH - CÓ NGAY KHI MỞ APP, config.json (nếu có) sẽ ghi đè =====
 let CFG_AUTO = {
   reportUrl: "https://script.google.com/macros/s/AKfycbwroNbMBO02aibQ7tFZxLKM9Ke1Gbl_OT0icHG8yThfalAVIjDAfX-xpxiX76mPBQI-Iw/exec",
   accountUrl: "https://script.google.com/macros/s/AKfycbyaIg0TSyZ1EuhqFg8fT2EncxAwyinZ2qBVbRPYS3YLKYE07uvwXFaPZvdepdV9gDUf/exec",
@@ -17,17 +18,12 @@ let CFG_AUTO = {
 
 function saveConfigToStore() {
   try {
-    localStorage.setItem('pm_push_url', CFG_AUTO.reportUrl || '');
-    localStorage.setItem('pm_push_token', CFG_AUTO.token || '');
-    localStorage.setItem('pm_add_account_url', CFG_AUTO.accountUrl || '');
-    if (window.store) {
-      store.set('pm_push_url', CFG_AUTO.reportUrl || '');
-      store.set('pm_push_token', CFG_AUTO.token || '');
-      store.set('pm_add_account_url', CFG_AUTO.accountUrl || '');
-    }
+    store.set('pm_push_url', CFG_AUTO.reportUrl || '');
+    store.set('pm_push_token', CFG_AUTO.token || '');
+    store.set('pm_add_account_url', CFG_AUTO.accountUrl || '');
   } catch (e) {}
 }
-// Luu ngay de core.js dung duoc luon, khong can doi fetch
+// Lưu ngay để core.js dùng được luôn, không cần đợi fetch
 saveConfigToStore();
 
 async function loadConfigAuto() {
@@ -43,7 +39,7 @@ async function loadConfigAuto() {
 }
 loadConfigAuto();
 
-// ===== AN 2 O LINK + TOKEN - TIM THEO O NHAP, KHONG TIM THEO TIEU DE =====
+// ===== ẨN 2 Ô LINK + TOKEN - TÌM THEO Ô NHẬP, KHÔNG TÌM THEO TIÊU ĐỀ =====
 (function hideLinkTokenInputs() {
   const obs = new MutationObserver(() => {
     const linkInput = [...document.querySelectorAll('input')].find(el => (el.placeholder || '').includes('script.google.com/macros'));
@@ -77,10 +73,9 @@ loadConfigAuto();
   obs.observe(document.body, { childList: true, subtree: true });
 })();
 
-// ===== LAY LINK / TOKEN - LUON CO GIA TRI, KHONG BAO GIO RONG =====
-function getTokenP0() { return CFG_AUTO.token || store.get(CFG_P0.TOKEN_KEY, '') || localStorage.getItem('pm_push_token') || ''; }
-function getReportUrlP0() { return CFG_AUTO.reportUrl || store.get('pm_push_url', '') || localStorage.getItem('pm_push_url') || ''; }
-function getAddUrlP0() { return CFG_AUTO.accountUrl || store.get('pm_add_account_url', '') || localStorage.getItem('pm_add_account_url') || CFG_AUTO.accountUrl; }
+// ===== LẤY LINK / TOKEN =====
+function getTokenP0() { return CFG_AUTO.token || store.get(CFG_P0.TOKEN_KEY, ''); }
+function getAddUrlP0() { return CFG_AUTO.accountUrl || store.get('pm_add_account_url', ''); }
 
 function cleanDateP0(d) {
   if (!d) return d;
@@ -94,47 +89,12 @@ function fmtDateVNP0(d) {
   if (m) return m[3] + '/' + m[2] + '/' + m[1];
   return c;
 }
-function parseCSVP0(t) {
-  t = String(t || '').replace(/^\uFEFF/, '');
-  const rows = []; let r = [], f = '', q = false;
-  for (let i = 0; i < t.length; i++) {
-    const c = t[i];
-    if (q) { if (c === '"') { if (t[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
-    else if (c === '"') q = true;
-    else if (c === ',') { r.push(f); f = ''; }
-    else if (c === '\n' || c === '\r') { if (c === '\r' && t[i + 1] === '\n') i++; r.push(f); f = ''; rows.push(r); r = []; }
-    else f += c;
-  }
-  if (f || r.length) { r.push(f); rows.push(r); }
-  return rows;
-}
 async function hashWithSaltP0(user, pass) { return await sha256(user, pass + CFG_P0.SALT + user); }
 async function hashOldP0(user, pass) { return await sha256(user, pass); }
 
-function autoIdP0() {
-  if (document.getElementById('newUsername')) return true;
-  const allInputs = [...document.querySelectorAll('input')];
-  const title = [...document.querySelectorAll('*')].find(el => el.children.length === 0 && (el.textContent || '').includes('Tài khoản Team Lead'));
-  if (!title) return false;
-  let box = title.parentElement;
-  for (let i = 0; i < 4 && box; i++) {
-    const ins = box.querySelectorAll('input');
-    if (ins.length >= 2) {
-      if (!ins[0].id) ins[0].id = 'newUsername';
-      if (!ins[1].id) ins[1].id = 'newPassword';
-      return true;
-    }
-    box = box.parentElement;
-  }
-  const byPlace = allInputs.filter(el => (el.placeholder || '').includes('Tên tài khoản') || (el.placeholder || '').includes('Mật khẩu'));
-  if (byPlace.length >= 2) { byPlace[0].id = 'newUsername'; byPlace[1].id = 'newPassword'; return true; }
-  return false;
-}
-
 async function loadAccountsP0() {
   const res = await fetch(CFG_P0.SHEET_CSV, { cache: 'no-store' });
-  const text = await res.text();
-  const rows = parseCSVP0(text);
+  const rows = csvRows(await res.text());
   if (rows.length < 2) return [];
   const head = rows[0].map(x => String(x || '').trim().toUpperCase());
   const idx = (n) => head.indexOf(n);
@@ -192,57 +152,11 @@ async function loadAccountsP0() {
   });
 })();
 
-async function pullReportsP0(show) {
-  const url = getReportUrlP0(); const token = getTokenP0();
-  if (!url) { if (show) alert('Chưa có Link Báo cáo'); return; }
-  try {
-    const res = await fetch(url + '?mode=list&token=' + encodeURIComponent(token), { cache: 'no-store' });
-    const j = await res.json();
-    if (!j.ok) throw new Error(j.error || 'Máy chủ chưa trả về báo cáo');
-    reports = (j.reports || []).map(r => {
-      const perf = r.perfList || r.perf || []; const defs = r.defectList || r.defects || [];
-      const plan = perf.reduce((s, p) => s + (Number(p.plan) || 0), 0);
-      const actual = perf.reduce((s, p) => s + (Number(p.actual) || Number(p.output) || 0), 0);
-      const defects = Array.isArray(defs) ? defs.reduce((s, d) => s + (Number(d.qty) || Number(d.quantity) || Number(d.defects) || 0), 0) : (Number(r.defects) || 0);
-      return { ...r, date: cleanDateP0(r.date), plan, actual, output: actual, totalPlan: plan, totalActual: actual, defects, defectCount: defects };
-    });
-    store.set('pm_prod_reports', reports); renderDashboard();
-    if (show) alert('✅ Đã kéo ' + reports.length + ' báo cáo');
-  } catch (e) { if (show) alert('❌ Chưa kéo được: ' + e.message); }
-}
+// pullReportsP0 do fix/fix.js định nghĩa (gộp báo cáo từ Sheet, không làm mất dữ liệu trên máy)
 document.getElementById('btnSync')?.addEventListener('click', () => pullReportsP0(false));
 
-(function hookAddP0() {
-  let hooked = false;
-  function tryHook() {
-    if (hooked) return;
-    autoIdP0();
-    const userEl = document.getElementById('newUsername');
-    const passEl = document.getElementById('newPassword');
-    const btn = [...document.querySelectorAll('button')].find(b => (b.textContent || '').trim() === 'Thêm Team Lead');
-    if (!userEl || !passEl || !btn) return;
-    hooked = true;
-    btn.addEventListener('click', async (ev) => {
-      ev.preventDefault();
-      const user = (userEl.value || '').trim(); const pass = passEl.value || '';
-      const addUrl = getAddUrlP0(); const token = getTokenP0();
-      if (!user || !pass) { alert('❌ Nhập tên tài khoản và mật khẩu ở ô Tạo Team Lead'); return; }
-      if (!addUrl || !token) { alert('❌ Chưa có Link Taikhoan'); return; }
-      if (user === token || user.includes('script.google')) { alert('❌ Bạn nhập nhầm ô Token'); return; }
-      const hash = await hashWithSaltP0(user, pass);
-      const q = new URLSearchParams({ mode: 'addAccount', token, user, hash, DASH: 'true', REPORT: 'true', PERF: 'true', ORDERS: 'true', HARNESS: 'true', EXPORT: 'false', DEL: 'false', HEDIT: 'false' });
-      btn.textContent = 'Đang lưu lên Sheet...'; btn.disabled = true;
-      try {
-        const res = await fetch(addUrl + '?' + q.toString()); const j = await res.json();
-        if (!j.ok) throw new Error(j.error || 'Không lưu được');
-        alert('✅ Đã thêm ' + user + ' lên Sheet Taikhoan!'); userEl.value = ''; passEl.value = '';
-        try { localStorage.removeItem('pm_team_accounts'); } catch (e) {}
-      } catch (e) { alert('❌ Chưa đẩy lên Sheet được: ' + e.message); }
-      finally { btn.textContent = 'Thêm Team Lead'; btn.disabled = false; }
-    });
-  }
-  const obs = new MutationObserver(() => tryHook());
-  obs.observe(document.body, { childList: true, subtree: true }); tryHook();
+// ===== Nút "Cấp lại MK" / "Xóa" trong danh sách Team Lead lấy từ Sheet =====
+(function hookAccountActionsP0() {
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('button[data-act]'); if (!btn) return;
     const user = btn.dataset.user; const act = btn.dataset.act;
@@ -308,15 +222,13 @@ document.getElementById('btnSync')?.addEventListener('click', () => pullReportsP
   obs2.observe(document.body, { childList: true, subtree: true });
 })();
 
-// FIX CUOI - KHONG CAN TAO TAI KHOAN ADMIN NUA, TU DANG NHAP LUON
+// Thiết bị mới chưa có mật khẩu Admin: tự điền 12345 và bấm nút tạo mật khẩu
 (function fixSetupLoop() {
   let daTuBam = false;
   const obs = new MutationObserver(() => {
     const btn = [...document.querySelectorAll('button')].find(b => (b.textContent || '').trim() === 'Tạo mật khẩu & vào app');
-    if (!btn) return;
-    if (daTuBam) return;
+    if (!btn || daTuBam) return;
     daTuBam = true;
-    // Tim 2 o mat khau
     const inputs = [...document.querySelectorAll('input[type="password"]')].filter(el => el.offsetParent !== null);
     if (inputs.length >= 2) {
       inputs[0].value = '12345';
@@ -326,22 +238,7 @@ document.getElementById('btnSync')?.addEventListener('click', () => pullReportsP
       inputs[1].dispatchEvent(new Event('input', { bubbles: true }));
       inputs[1].dispatchEvent(new Event('change', { bubbles: true }));
     }
-    // Doi 800ms cho app nhan gia tri roi TU BAM nut xanh luon, ban khong can bam
-    setTimeout(() => {
-      btn.click();
-    }, 800);
+    setTimeout(() => { btn.click(); }, 800);
   });
   obs.observe(document.body, { childList: true, subtree: true });
-
-  // Neu ban dang o man hinh Dang nhap, tu dong dien Admin / 12345 luon cho tien
-  const obs2 = new MutationObserver(() => {
-    const u = document.getElementById('lgUser');
-    const p = document.getElementById('lgPass');
-    if (u && p && !u.value && !p.value) {
-      // Chi tu dien khi chua co tai khoan nao dang nhap, khong tu bam Dang nhap de ban tu chon TK
-      // Neu ban muon vao ngay bang Admin, ban chi can bam Dang nhap
-      if (document.body.innerText.includes('Thiết lập mật khẩu Admin')) return;
-    }
-  });
-  obs2.observe(document.body, { childList: true, subtree: true });
 })();
