@@ -122,6 +122,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
         <button class="btn" id="qxTkSave" type="button">Giao việc</button><div class="msg" id="qxTkMsg"></div></div>
       <div class="card tc t-list"><h2>Danh sách công việc</h2>${F('Hiển thị', '<select id="qxTkF"><option value="mine">Việc của tôi (chưa xong)</option><option value="open">Tất cả chưa xong</option><option value="all">Tất cả</option></select>')}<div id="qxTkList"></div></div>`);
     sec('emp', '👷 Quản lý nhân viên', 'Lỗi, hiệu suất, điểm mạnh và đánh giá cuối năm', `
+      <div class="card tc t-sum"><h2>Tổng nhân viên</h2><div id="qxEmSum"></div><p class="hint" id="qxEmSrc" style="margin:6px 0 0"></p></div>
       <div class="card tc t-sum"><h2>Bộ lọc</h2><div class="row2">${F('Năm', '<select id="qxEmY"></select>')}${F('Ca', '<select id="qxEmS"><option value="">Tất cả ca</option></select>')}
         ${F('Tìm tên / ID', '<input id="qxEmQ" type="search" autocomplete="off">')}${F('Line', '<select id="qxEmL"><option value="">Tất cả (EAP + USL)</option><option>EAP</option><option>USL</option></select>')}${F('Sắp xếp', '<select id="qxEmO"><option value="def">Nhiều lỗi nhất</option><option value="eff">Hiệu suất cao nhất</option><option value="name">Tên A–Z</option></select>')}</div>
         <div class="hint">Lỗi và hiệu suất lấy từ báo cáo hàng ngày (lỗi của cả EAP và USL đều tính theo người gây lỗi; sản lượng và hiệu suất cá nhân chỉ có với EAP vì USL tính theo cả chuyền). Điểm mạnh, ghi chép và đánh giá do bạn nhập thêm.</div></div>
@@ -321,6 +322,11 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       else if (e.target.closest('[data-cat-map]')) { const hq = g('hQ'); if (hq) { hq.value = code; hq.dispatchEvent(new Event('input', { bubbles: true })); const v = g('hv'); if (v) v.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }
     });
   }
+  function fillSet() {
+    const a = g('qxSyncUrl'); if (a && !a.value) a.value = url();
+    const t = g('qxSyncTok'); if (t && !t.value) t.value = ls('pm_qlxb_token');
+    const e = g('qxEmpUrl'); if (e && !e.value) e.value = EURL();
+  }
   function mountSettings() {
     const dbp = g('database'); if (!dbp || g('qxSetCard')) return;
     const c = document.createElement('div'); c.className = 'card tc t-set'; c.id = 'qxSetCard';
@@ -329,6 +335,20 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const np = g('noperm'); if (np && np.parentElement === dbp) dbp.insertBefore(c, np); else dbp.append(c);
     g('qxNotesUrl').value = NURL();
     g('qxNotesSave').addEventListener('click', () => { lsSet('pm_qlxb_notes_url', g('qxNotesUrl').value.trim()); loadNotes(true); });
+    const c2 = document.createElement('div'); c2.className = 'card tc t-set'; c2.id = 'qxSetCard2';
+    c2.innerHTML = `<h2>Đồng bộ Bàn giao ca / Giao việc (Google Sheets)</h2><p class="hint">Dán link Web App của Apps Script (kết thúc bằng <b>/exec</b>) để mọi tài khoản dùng chung dữ liệu. Để tất cả máy tự có, hãy thêm <b>"qlxbUrl": "link /exec"</b> vào config.json.</p>
+      ${F('Link Apps Script (/exec)', '<input id="qxSyncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">')}${F('Mã bảo vệ (token) — để trống nếu script không đặt', '<input id="qxSyncTok" type="text" autocomplete="off">')}<button class="btn secondary" id="qxSyncSave" type="button">Lưu &amp; đồng bộ ngay</button><div class="msg" id="qxSyncMsg" role="status"></div>`;
+    const c3 = document.createElement('div'); c3.className = 'card tc t-set'; c3.id = 'qxSetCard3';
+    c3.innerHTML = `<h2>Danh sách nhân viên (Google Sheets)</h2><p class="hint">Cột: <b>STT, ID, HỌ VÀ TÊN, GIỚI TÍNH, NĂM SINH, ĐỊA CHỈ, SỐ ĐIỆN THOẠI, NGÀY VÀO CÔNG TY</b>. Thêm cột <b>CA</b> (A / B…), <b>THÁI ĐỘ LÀM VIỆC</b>, <b>SÁNG KIẾN</b> nếu muốn hiện thêm. Xuất bản dạng CSV rồi dán link vào đây (đã điền sẵn link hiện tại).</p>
+      ${F('Link CSV nhân viên', '<input id="qxEmpUrl" type="url">')}<button class="btn secondary" id="qxEmpSave" type="button">Lưu &amp; đồng bộ nhân viên</button><div class="msg" id="qxEmpMsg" role="status"></div><p class="hint" id="qxEmpInfo"></p>`;
+    c.after(c2); c2.after(c3);
+    fillSet();
+    g('qxSyncSave').addEventListener('click', () => {
+      lsSet('pm_qlxb_url', g('qxSyncUrl').value.trim()); lsSet('pm_qlxb_token', g('qxSyncTok').value.trim()); lsSet('pm_qlxb_since', '0');
+      const m = g('qxSyncMsg'); m.classList.toggle('err', !url()); m.textContent = url() ? '✅ Đã lưu. Đang đồng bộ — xem trạng thái ở đầu trang Bàn giao ca.' : '❌ Chưa nhập link Apps Script';
+      sync();
+    });
+    g('qxEmpSave').addEventListener('click', () => { lsSet('pm_qlxb_emp_url', g('qxEmpUrl').value.trim()); loadEmpSheet(true); });
   }
 
   /* ---------- Ban giao ca ---------- */
@@ -407,15 +427,59 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   }
 
   /* ---------- Quan ly nhan vien ---------- */
+  /* ---------- Danh sach nhan vien tu Google Sheets (ho ten, nam sinh, dia chi, SDT, [ca], [thai do], [sang kien]) ---------- */
+  const EMP_CSV_DEF = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vStbjgCmowvOlDqicI6jd9HhqBOSbyoXCgNk3kiYuuyGFw_yrYXupezzdYqmgu-eL0qkHlausHsksHH/pub?output=csv';
+  const EURL = () => ls('pm_qlxb_emp_url') || CFGJ.qlxbEmpUrl || EMP_CSV_DEF;
+  let EMPS = load('pm_qlxb_emp', {}); // { id: { name, sex, birth, addr, phone, join, shift, att, ini } }
+  const shLabel = s => s ? (/^ca\b/i.test(s) ? s : 'Ca ' + s) : 'Chưa xếp ca';
+  function parseEmpCsv(text) {
+    if (typeof csvRows !== 'function') throw new Error('Thiếu hàm đọc CSV của app');
+    const all = csvRows(text), hi = all.findIndex(r => r.some(x => /^id$|^ma nv|^ma so/.test(nrm(x).trim())) && r.some(x => /ho va ten|ho ten/.test(nrm(x))));
+    if (hi < 0) throw new Error('Không thấy dòng tiêu đề (cần cột ID và HỌ VÀ TÊN)');
+    const head = all[hi].map(x => nrm(x).trim()), col = re => head.findIndex(x => re.test(x));
+    const c = { id: col(/^id$|^ma nv|^ma so/), name: col(/ho va ten|ho ten/), sex: col(/gioi tinh/), birth: col(/nam sinh|ngay sinh/), addr: col(/dia chi|que quan/), phone: col(/dien thoai|sdt/), join: col(/ngay vao/), shift: col(/^ca$|^ca lam|^ca /), att: col(/thai do/), ini: col(/sang kien/) };
+    const out = {};
+    all.slice(hi + 1).forEach(r => {
+      const v = i => i >= 0 ? String(r[i] || '').trim() : '', id = v(c.id); if (!id) return;
+      out[id] = { name: v(c.name), sex: v(c.sex), birth: v(c.birth), addr: v(c.addr), phone: v(c.phone), join: v(c.join), shift: v(c.shift), att: v(c.att), ini: v(c.ini) };
+    });
+    if (!Object.keys(out).length) throw new Error('Không có dòng nhân viên hợp lệ');
+    return out;
+  }
+  async function loadEmpSheet(show) {
+    const msg = g('qxEmpMsg'), say = (x, bad) => { if (show && msg) { msg.textContent = x; msg.classList.toggle('err', !!bad); } };
+    try {
+      const res = await fetch(EURL(), { cache: 'no-store' }); if (!res.ok) throw new Error('HTTP ' + res.status);
+      EMPS = parseEmpCsv(await res.text()); lsSet('pm_qlxb_emp', JSON.stringify(EMPS));
+      say(`✅ Đã đồng bộ ${Object.keys(EMPS).length} nhân viên từ Google Sheets`);
+    } catch (e) { say('❌ ' + (e.message || 'Không tải được') + '. Kiểm tra link CSV đã xuất bản.', true); }
+    const i = g('qxEmpInfo'); if (i) i.textContent = Object.keys(EMPS).length ? `Đang dùng danh sách Sheet: ${Object.keys(EMPS).length} nhân viên` : 'Chưa có dữ liệu nhân viên từ Sheet';
+    renderEM();
+  }
+  const roster = () => { const m = new Map(); G.emps().forEach(e => m.set(String(e.id), e.shift || '')); Object.entries(EMPS).forEach(([id, s]) => m.set(id, s.shift || m.get(id) || '')); return [...m.entries()].map(([id, shift]) => ({ id, shift })); };
+  function renderEmSum() {
+    const b = g('qxEmSum'); if (!b) return;
+    const R = roster(), cnt = {}; R.forEach(r => { const k = shLabel(r.shift); cnt[k] = (cnt[k] || 0) + 1; });
+    b.innerHTML = `<div class="qx-k"><div><span>Tổng nhân viên</span><b>${f(R.length)}</b></div>${Object.keys(cnt).sort().map(k => `<div><span>${esc(k)}</span><b>${f(cnt[k])} người</b></div>`).join('')}</div>`;
+    const s = g('qxEmSrc'); if (s) s.textContent = Object.keys(EMPS).length ? `Danh sách lấy từ Google Sheets (${Object.keys(EMPS).length} người)` : 'Chưa có danh sách từ Google Sheets, đang dùng danh sách nhân viên có sẵn trong app';
+  }
+  const infoHtml = x => {
+    const s = x.sx || {}, bits = [];
+    if (s.birth) bits.push('🎂 ' + esc(s.birth)); if (s.sex) bits.push(esc(s.sex)); if (s.addr) bits.push('📍 ' + esc(s.addr));
+    if (s.phone) bits.push(`📞 <a href="tel:${esc(s.phone)}" style="color:#7fb8ff">${esc(s.phone)}</a>`);
+    return bits.length ? `<div class="hint" style="margin:4px 0 0">${bits.join(' · ')}</div>` : '';
+  };
+  const attHtml = x => { const s = x.sx || {}; return `<div class="hint" style="margin:0 0 8px;color:#e5eefc">${s.join ? 'Ngày vào công ty: ' + esc(s.join) + '<br>' : ''}<b>Thái độ làm việc:</b> ${esc(s.att) || '—'}<br><b>Sáng kiến:</b> ${esc(s.ini) || '—'}</div>${s.att || s.ini ? '' : '<div class="hint" style="margin:0 0 8px">Thêm cột “THÁI ĐỘ LÀM VIỆC” và “SÁNG KIẾN” (và “CA”) vào Google Sheet nhân viên để hiện ở đây.</div>'}`; };
   let openEmp = '';
   function empStats(year, line) {
     const m = new Map();
-    const get = (id, nm) => {
+    const get = (id0, nm) => {
+      const id = String(id0);
       let o = m.get(id);
-      if (!o) { const e = G.emps().find(x => x.id === id) || {}; o = { id, name: e.name || nm || id, shift: e.shift || '', out: 0, std: 0, mins: 0, def: 0, types: {}, days: new Set(), bl: {} }; m.set(id, o); }
+      if (!o) { const e = G.emps().find(x => String(x.id) === id) || {}, sx = EMPS[id] || {}; o = { id, sx, name: sx.name || e.name || nm || id, shift: sx.shift || e.shift || '', out: 0, std: 0, mins: 0, def: 0, types: {}, days: new Set(), bl: {} }; m.set(id, o); }
       return o;
     };
-    G.emps().forEach(e => get(e.id));
+    G.emps().forEach(e => get(e.id)); Object.keys(EMPS).forEach(k => get(k));
     G.reports().filter(r => (!year || String(r.date).startsWith(year)) && (!line || r.line === line)).forEach(r => {
       const s = Number(r.basis ? r.std : (r.stdAsm || r.std)) || 0;
       (r.ops || []).forEach(o => { if (!o.emp) return; const x = get(o.emp, o.empName), q = Number(o.qty) || 0; x.out += q; x.mins += Number(o.mins) || 0; x.std += q * s; x.days.add(r.date); });
@@ -446,9 +510,10 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   }
   const lineTxt = x => Object.keys(x.bl).length ? `<div class="hint" style="margin:0 0 4px">Lỗi theo line: ${Object.entries(x.bl).map(([l, q]) => `<b>${esc(l)}</b> ${f(q)}`).join(' · ')}</div>` : '';
   function renderEM() {
+    renderEmSum();
     if (!g('emp')) return;
     const ys = g('qxEmY'); if (!ys.options.length) { const y = new Date().getFullYear(); ys.innerHTML = [y, y - 1, y - 2].map(v => `<option>${v}</option>`).join(''); }
-    const ss = g('qxEmS'), shs = [...new Set(G.emps().map(e => e.shift).filter(Boolean))].sort();
+    const ss = g('qxEmS'), shs = [...new Set(roster().map(e => e.shift).filter(Boolean))].sort();
     if (ss.options.length !== shs.length + 1) { const c = ss.value; ss.innerHTML = '<option value="">Tất cả ca</option>' + shs.map(s => `<option>${esc(s)}</option>`).join(''); ss.value = c; }
     const y = ys.value, q = nrm(g('qxEmQ').value.trim()), sh = ss.value, o = g('qxEmO').value;
     let L = empStats(y, g('qxEmL').value).filter(x => (!sh || x.shift === sh) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
@@ -457,7 +522,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     g('qxEmList').innerHTML = L.length ? L.map(x => {
       const nt = db.empnote[x.id] && !db.empnote[x.id].deleted ? db.empnote[x.id] : {}, a = autoNotes(x), open = openEmp === x.id, ev = (nt.ev || {})[y] || {};
       return `<div class="card" data-emp="${esc(x.id)}"><div class="hrow" data-em="toggle" style="cursor:pointer"><b>${esc(x.name)} <span class="cdate">${esc(x.id)}${x.shift ? ' · ' + esc(x.shift) : ''}</span></b><span class="pill ${x.def ? 'wn' : 'ok'}">${ev.s ? stars(ev.s) : (open ? '▾' : '▸')}</span></div>
-      <div class="qx-k"><div><span>Sản lượng</span><b>${f(x.out)}</b></div><div><span>Hiệu suất</span><b>${x.eff ? f(x.eff) + '%' : '—'}</b></div><div><span>Lỗi</span><b class="${x.def ? 'qx-b' : ''}">${f(x.def)}</b></div><div><span>PPM EAP</span><b>${x.out ? f(x.ppm) : '—'}</b></div></div>
+      ${infoHtml(x)}<div class="qx-k"><div><span>Sản lượng</span><b>${f(x.out)}</b></div><div><span>Hiệu suất</span><b>${x.eff ? f(x.eff) + '%' : '—'}</b></div><div><span>Lỗi</span><b class="${x.def ? 'qx-b' : ''}">${f(x.def)}</b></div><div><span>PPM EAP</span><b>${x.out ? f(x.ppm) : '—'}</b></div></div>
       ${lineTxt(x)}
       ${a.good.map(t => `<div class="qx-n qx-g">✔ ${esc(t)}</div>`).join('')}${a.bad.map(t => `<div class="qx-n qx-b">✖ ${esc(t)}</div>`).join('')}
       ${open ? detail(x, nt, y, ev) : ''}</div>`;
@@ -465,7 +530,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   }
   function detail(x, nt, y, ev) {
     const errs = Object.entries(x.types).sort((a, b) => b[1] - a[1]);
-    return `<div class="qx-det"><b style="font-size:13px">Lỗi theo mã</b>${errs.length ? errs.map(([c, q]) => { const gd = guideFor(c); return `<div class="hint" style="margin:4px 0">${esc(c)} ${esc(G.dname(c))} ×${f(q)}${gd ? `<br><span style="color:#e5eefc">→ ${esc(gd[3])}</span>` : ''}</div>`; }).join('') : '<div class="hint">Không có lỗi trong năm này.</div>'}
+    return `<div class="qx-det">${attHtml(x)}<b style="font-size:13px">Lỗi theo mã</b>${errs.length ? errs.map(([c, q]) => { const gd = guideFor(c); return `<div class="hint" style="margin:4px 0">${esc(c)} ${esc(G.dname(c))} ×${f(q)}${gd ? `<br><span style="color:#e5eefc">→ ${esc(gd[3])}</span>` : ''}</div>`; }).join('') : '<div class="hint">Không có lỗi trong năm này.</div>'}
       ${F('Điểm mạnh (do bạn nhập)', `<textarea data-f="strengths">${esc(nt.strengths || '')}</textarea>`)}${F('Cần cải thiện', `<textarea data-f="weak">${esc(nt.weak || '')}</textarea>`)}
       <div class="row2"><select data-f="k"><option value="g">＋ Việc tốt</option><option value="b">− Cần nhắc nhở</option></select><input data-f="lt" placeholder="Ghi chép nhanh…" style="min-height:48px"></div>
       <button class="btn secondary" data-em="log" type="button" style="min-height:40px;margin:6px 0">Thêm ghi chép</button>
@@ -523,6 +588,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     if (m) { m.style.order = 100; m.classList.toggle('on', !vis.includes(activeId())); }
   }
   function renderSide() {
+    renderBell();
     const s = g('qxSide'); if (!s) return;
     s.innerHTML = `<div class="qx-sh"><b>☰ Menu</b><button type="button" class="tg" data-sd="close">✕</button></div><div class="hint">Bấm tên để mở. Bấm 📌 để ghim lên thanh dưới, 📍 để cất vào menu.</div>` +
       PAGES.filter(([id]) => G.page(id)).map(([id, ic, label]) => `<div class="qx-sr"><button type="button" class="go${activeId() === id ? ' on' : ''}" data-sd="go" data-id="${id}"><span>${ic} ${label}</span>${badge(id)}</button><button type="button" class="pn" data-sd="pin" data-id="${id}" aria-label="Ghim">${pins.includes(id) ? '📌' : '📍'}</button></div>`).join('');
@@ -604,6 +670,140 @@ body.locked #qxFab,body.locked #qxQMask,body.locked #qxToast{display:none!import
       }
     });
     document.addEventListener('keydown', e => { if (e.key === 'Escape') qClose(); });
+  }
+
+  /* ---------- Chuong thong bao giao viec: bieu tuong goc man hinh + am thanh khi co viec moi ---------- */
+  const bcss = document.createElement('style');
+  bcss.textContent = `#qxBell{position:fixed;top:calc(10px + env(safe-area-inset-top));right:12px;z-index:1300;width:44px;height:44px;border-radius:50%;background:#1b3554;border:1px solid #3b5575;color:#fff;font-size:21px;line-height:1;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 4px 14px rgba(0,0,0,.4)}#qxBell:active{transform:scale(.94)}#qxBell .qx-bd{position:absolute;top:-6px;right:-6px;min-width:18px;text-align:center;box-sizing:border-box}
+#qxBell.qx-dock{position:relative;top:auto;right:auto;z-index:auto;width:42px;height:40px;border-radius:12px;font-size:18px;margin-left:auto;margin-right:8px;flex:0 0 auto;box-shadow:none;background:rgba(27,53,84,.9)}
+#qxBell.ring{animation:qxRing .9s ease 3;transform-origin:50% 10%}@keyframes qxRing{0%,100%{transform:rotate(0)}20%{transform:rotate(-20deg)}40%{transform:rotate(18deg)}60%{transform:rotate(-12deg)}80%{transform:rotate(8deg)}}
+#qxBellPanel{position:fixed;top:calc(62px + env(safe-area-inset-top));right:12px;width:min(380px,calc(100vw - 24px));max-height:70vh;overflow-y:auto;z-index:1450;background:#101b2c;border:1px solid var(--line);border-radius:14px;box-shadow:0 12px 40px rgba(0,0,0,.55);padding:12px;display:none}#qxBellPanel.on{display:block}
+#qxBellPop{position:fixed;top:calc(62px + env(safe-area-inset-top));right:12px;width:min(340px,calc(100vw - 24px));z-index:1440;background:#2b2410;border:1px solid #e0b341;color:#ffe9a8;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.5);padding:10px 12px;font-size:13px;cursor:pointer;display:none}#qxBellPop.on{display:block}
+body.locked #qxBell,body.locked #qxBellPanel,body.locked #qxBellPop{display:none!important}`;
+  document.head.append(bcss);
+  let bellEl = null;
+  const SEEN = () => load('pm_qlxb_seen', {}), ALERTED = () => load('pm_qlxb_alerted', {});
+  // Viec moi = giao cho toi (do nguoi khac giao), chua xong, toi chua xem
+  const unreadTasks = () => { const me = G.me(); if (!me) return []; const seen = SEEN()[me] || {}; return list('task').filter(t => t.to === me && t.by !== me && t.status !== 'Đã xong' && !seen[t.id]); };
+  const openMine = () => { const me = G.me(); return me ? list('task').filter(t => t.to === me && t.status !== 'Đã xong') : []; };
+  function markSeen(ids) { const me = G.me(); if (!me || !ids.length) return; const all = SEEN(), m = all[me] = all[me] || {}; ids.forEach(i => { m[i] = 1; }); lsSet('pm_qlxb_seen', JSON.stringify(all)); }
+  // Am thanh chuong (Web Audio): trinh duyet chi cho phat sau khi nguoi dung cham/bam vao app it nhat 1 lan
+  let actx = null, pendingRing = false;
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+      if (!actx) actx = new AC();
+      if (actx.state === 'suspended') actx.resume().then(() => { if (pendingRing) { pendingRing = false; ding(); } }).catch(() => {});
+      else if (pendingRing && actx.state === 'running') { pendingRing = false; ding(); }
+    } catch (e) {}
+  }
+  ['click', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, unlockAudio, { passive: true }));
+  function ding() {
+    try {
+      if (!actx) unlockAudio();
+      if (!actx || actx.state !== 'running') return false;
+      const t0 = actx.currentTime;
+      [[880, 0], [1318.5, .2], [1760, .4], [1318.5, .75], [1760, .95]].forEach(([fr, dl]) => {
+        const o = actx.createOscillator(), gn = actx.createGain();
+        o.type = 'sine'; o.frequency.value = fr;
+        gn.gain.setValueAtTime(.0001, t0 + dl); gn.gain.exponentialRampToValueAtTime(.35, t0 + dl + .02); gn.gain.exponentialRampToValueAtTime(.0001, t0 + dl + .8);
+        o.connect(gn); gn.connect(actx.destination); o.start(t0 + dl); o.stop(t0 + dl + .85);
+      });
+      return true;
+    } catch (e) { return false; }
+  }
+  const bellItem = (t, isNew) => `<div class="hcard${isNew ? ' qx-unread' : ''}"><div class="hrow"><b>${esc(t.title)}</b>${pill(t.pri)}</div>
+    <div class="hc-o">👤 giao bởi ${esc(t.by || '')} · ${esc(t.area || '')}${t.fp ? ' · ' + esc(t.fp) : ''}</div>
+    <div class="hint" style="margin:6px 0 0;${overdue(t) ? 'color:#ff9ca2' : ''}">⏰ Hạn ${fmtDT(t.due) || '—'}${overdue(t) ? ' · QUÁ HẠN' : ''}</div>
+    ${t.desc ? `<div class="hint" style="margin:6px 0 0;color:#e5eefc">${esc(t.desc)}</div>` : ''}
+    <div class="qx-acts"><button class="btn" data-bl="go" data-id="${t.id}" type="button">Mở công việc</button>${isNew ? `<button class="btn secondary" data-bl="seen" data-id="${t.id}" type="button">✔ Đã xem</button>` : ''}</div></div>`;
+  function renderBellPanel() {
+    const p = g('qxBellPanel'); if (!p || !p.classList.contains('on')) return;
+    const nw = unreadTasks(), ids = new Set(nw.map(t => t.id));
+    const rest = openMine().filter(t => !ids.has(t.id)).sort((a, b) => (overdue(b) - overdue(a)) || String(a.due || '9').localeCompare(String(b.due || '9'))).slice(0, 5);
+    p.innerHTML = `<div class="qx-sh"><b>🔔 Thông báo giao việc</b><span><button type="button" class="tg" data-bl="test" title="Thử âm thanh">🔊</button> <button type="button" class="tg" data-bl="close">✕</button></span></div>` +
+      (nw.length ? `<div class="hrow"><b style="font-size:13px">Việc mới giao cho bạn (${nw.length})</b><button type="button" class="tg" data-bl="seenall">Đã xem tất cả</button></div>${nw.map(t => bellItem(t, true)).join('')}` : '<div class="hint">Không có việc mới.</div>') +
+      (rest.length ? `<b style="font-size:13px;display:block;margin-top:10px">Việc đang chờ bạn</b>${rest.map(t => bellItem(t, false)).join('')}` : '');
+  }
+  function alertNew(fresh) {
+    if (!ding()) pendingRing = true; // chua duoc phep phat -> phat ngay khi nguoi dung cham vao man hinh
+    placeBell();
+    const b = bellEl; if (b) { b.classList.remove('ring'); void b.offsetWidth; b.classList.add('ring'); }
+    try { if (navigator.vibrate) navigator.vibrate([200, 100, 200]); } catch (e) {}
+    const t = fresh[0], pop = g('qxBellPop');
+    if (pop) {
+      pop.innerHTML = `<b>🔔 ${fresh.length > 1 ? fresh.length + ' việc mới được giao' : 'Việc mới được giao'}</b><div style="margin:4px 0 0;color:#fff">${esc(t.title)}</div><div style="margin:2px 0 0;opacity:.85">Từ ${esc(t.by || '')}${t.due ? ' · hạn ' + fmtDT(t.due) : ''}</div><div style="margin:4px 0 0;opacity:.7;font-size:12px">Bấm để xem chi tiết</div>`;
+      pop.classList.add('on'); clearTimeout(pop._t); pop._t = setTimeout(() => pop.classList.remove('on'), 9000);
+    }
+    try { if ('Notification' in window && Notification.permission === 'granted') new Notification('Việc mới được giao', { body: `${t.title} — từ ${t.by || ''}` }); } catch (e) {}
+  }
+  function checkNewTasks(nw) {
+    const me = G.me(), al = ALERTED(), m = al[me] = al[me] || {}, fresh = nw.filter(t => !m[t.id]);
+    if (!fresh.length) return;
+    fresh.forEach(t => { m[t.id] = 1; }); lsSet('pm_qlxb_alerted', JSON.stringify(al));
+    alertNew(fresh);
+  }
+  function renderBell() {
+    const b = bellEl; if (!b) return;
+    if (!b.isConnected) document.body.append(b);
+    dockBell();
+    const me = G.me(); b.style.display = me ? '' : 'none';
+    if (!me) { closeBell(); return; }
+    const nw = unreadTasks(), bd = b.querySelector('.qx-bd');
+    bd.textContent = nw.length > 9 ? '9+' : String(nw.length); bd.style.display = nw.length ? '' : 'none';
+    checkNewTasks(nw); renderBellPanel();
+  }
+  // Gan chuong vao thanh "Admin · Quan tri vien ... Dang xuat" (ngay truoc nut Dang xuat) de khong che thong tin o header.
+  // Neu khong tim thay nut Dang xuat thi chuong tro lai la nut noi goc man hinh.
+  function dockBell() {
+    const b = bellEl; if (!b) return;
+    const lo = [...document.querySelectorAll('button')].find(x => !x.closest('#qxSide,#qxBellPanel,#qxQMask') && /đăng xuất/i.test(x.textContent || ''));
+    if (lo && lo.parentElement && lo.offsetParent !== null) {
+      if (b.nextSibling !== lo) lo.parentElement.insertBefore(b, lo);
+      b.classList.add('qx-dock'); b.style.right = '';
+    } else if (b.classList.contains('qx-dock')) { document.body.append(b); b.classList.remove('qx-dock'); }
+  }
+  function placeBell() {
+    dockBell();
+    const b = bellEl, docked = !!b && b.classList.contains('qx-dock'), a = document.querySelector('main.app');
+    let r = '12px', top = '';
+    if (a) { const x = a.getBoundingClientRect(); if (window.innerWidth > 760 && x.width > 0) r = Math.max(12, Math.round(window.innerWidth - x.right + 12)) + 'px'; }
+    if (docked) { const x = b.getBoundingClientRect(); top = (x.bottom > 30 && x.bottom < window.innerHeight * .6) ? Math.round(x.bottom + 8) + 'px' : 'calc(62px + env(safe-area-inset-top))'; }
+    else if (b) b.style.right = r;
+    ['qxBellPanel', 'qxBellPop'].forEach(id => { const e = g(id); if (e) { e.style.right = r; e.style.top = top; } });
+  }
+  function openBell() {
+    const p = g('qxBellPanel'), pop = g('qxBellPop'); if (!p) return;
+    if (pop) pop.classList.remove('on');
+    p.classList.add('on'); placeBell(); renderBellPanel();
+    try { if ('Notification' in window && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  }
+  function closeBell() { const p = g('qxBellPanel'); if (p) p.classList.remove('on'); }
+  function setupBell() {
+    if (g('qxBell')) return;
+    const b = document.createElement('button'); b.id = 'qxBell'; b.type = 'button'; b.setAttribute('aria-label', 'Thông báo giao việc'); b.innerHTML = '🔔<span class="qx-bd" style="display:none"></span>';
+    const p = document.createElement('div'); p.id = 'qxBellPanel';
+    const pop = document.createElement('div'); pop.id = 'qxBellPop';
+    bellEl = b; document.body.append(b, p, pop);
+    window.addEventListener('scroll', () => { if (p.classList.contains('on') || pop.classList.contains('on')) placeBell(); }, { passive: true });
+    document.addEventListener('click', e => {
+      const a = e.target.closest('[data-bl]');
+      if (a) {
+        const k = a.dataset.bl;
+        if (k === 'close') closeBell();
+        else if (k === 'test') { if (!ding()) unlockAudio(); }
+        else if (k === 'seenall') { markSeen(unreadTasks().map(t => t.id)); renderBell(); renderSide(); }
+        else if (k === 'seen') { markSeen([a.dataset.id]); renderBell(); renderSide(); }
+        else if (k === 'go') { markSeen([a.dataset.id]); closeBell(); showPage('task'); renderBell(); }
+        return;
+      }
+      if (e.target.closest('#qxBell')) { if (p.classList.contains('on')) closeBell(); else openBell(); return; }
+      if (e.target.closest('#qxBellPop')) { openBell(); return; }
+      if (!e.target.closest('#qxBellPanel')) closeBell();
+    });
+    window.addEventListener('resize', placeBell); placeBell();
+    setInterval(renderBell, 5000); // bat duoc ca luc vua dang nhap xong / vua dong bo xong
+    renderBell();
   }
 
   /* ---------- Nang suat USL: nhap so giay cai tren may -> biet chuyen dang chay bao nhieu % ---------- */
@@ -693,20 +893,20 @@ body.locked #qxFab,body.locked #qxQMask,body.locked #qxToast{display:none!import
     g('qxHoSave').addEventListener('click', saveHO); g('qxTkSave').addEventListener('click', saveTK);
     g('qxHoF').addEventListener('change', renderHO); g('qxTkF').addEventListener('change', renderTK);
     ['qxEmY', 'qxEmS', 'qxEmO', 'qxEmL'].forEach(i => g(i).addEventListener('change', renderEM)); g('qxEmQ').addEventListener('input', renderEM);
-    setupSide(); buildNav(); setupQuick(); mountCat(); mountSettings(); mountUsl(); mountPerf();
+    setupSide(); buildNav(); setupQuick(); setupBell(); mountCat(); mountSettings(); mountUsl(); mountPerf();
     if (typeof window.showPage === 'function' && !window.showPage._qx) {
       const sp = window.showPage;
       window.showPage = function (id) {
         sp.apply(this, arguments);
         const a = activeId(); closeSide();
-        if (a === 'handover') { g('qxHoBy').value = g('qxHoBy').value || G.me(); renderHO(); } else if (a === 'task') renderTK(); else if (a === 'emp') renderEM(); else if (a === 'harness') annotate();
+        if (a === 'handover') { g('qxHoBy').value = g('qxHoBy').value || G.me(); renderHO(); } else if (a === 'task') { markSeen(unreadTasks().map(t => t.id)); renderTK(); } else if (a === 'emp') renderEM(); else if (a === 'harness') annotate();
         renderSide(); layoutNav();
       };
       window.showPage._qx = 1;
     }
     const hi = g('hInfo'); if (hi) new MutationObserver(annotate).observe(hi, { childList: true });
-    fetch('./config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { CFGJ = j || {}; sync(); if (g('qxNotesUrl') && !g('qxNotesUrl').value) g('qxNotesUrl').value = NURL(); if (NURL()) loadNotes(false); }).catch(() => { sync(); if (NURL()) loadNotes(false); });
-    setInterval(() => { if (!document.hidden) sync(); }, 60000);
+    fetch('./config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { CFGJ = j || {}; sync(); if (g('qxNotesUrl') && !g('qxNotesUrl').value) g('qxNotesUrl').value = NURL(); fillSet(); if (NURL()) loadNotes(false); loadEmpSheet(false); }).catch(() => { sync(); if (NURL()) loadNotes(false); loadEmpSheet(false); });
+    setInterval(() => { if (!document.hidden) sync(); }, 30000); setInterval(() => { if (!document.hidden) loadEmpSheet(false); }, 600000);
     window.addEventListener('online', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
     renderAll(); setSync(url() ? '⌛ Đang đồng bộ…' : '💾 Chỉ lưu trên máy này (chưa cấu hình đồng bộ)', !url());
     console.log('[QLXB] da nap');
