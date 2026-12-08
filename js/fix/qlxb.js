@@ -145,7 +145,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     sec('emp', '👷 Quản lý nhân viên', 'Lỗi, hiệu suất, điểm mạnh và đánh giá cuối năm', `
       <div class="card tc t-sum"><h2>Tổng nhân viên</h2><div id="qxEmSum"></div><p class="hint" id="qxEmSrc" style="margin:6px 0 0"></p><button class="btn secondary" id="qxEmReload" type="button" style="min-height:40px;margin-top:8px">↻ Cập nhật từ Sheet</button></div>
       <div class="card tc t-sum"><h2>Bộ lọc</h2><div class="row2">${F('Năm', '<select id="qxEmY"></select>')}${F('Ca', '<select id="qxEmS"><option value="">Tất cả ca</option></select>')}
-        ${F('Tìm tên / ID', '<input id="qxEmQ" type="search" autocomplete="off">')}${F('Line', '<select id="qxEmL"><option value="">Tất cả (EAP + USL)</option><option>EAP</option><option>USL</option></select>')}${F('Sắp xếp', '<select id="qxEmO"><option value="def">Nhiều lỗi nhất</option><option value="abs">Vắng nhiều nhất</option><option value="name">Tên A–Z</option></select>')}</div>
+        ${F('Tìm tên / ID', '<input id="qxEmQ" type="search" autocomplete="off" placeholder="Nhập tên hoặc ID nhân viên">')}${F('Khu vực quản lý', '<select id="qxEmA"><option value="">Tất cả khu vực</option></select>')}${F('Sắp xếp', '<select id="qxEmO"><option value="def">Nhiều lỗi nhất</option><option value="abs">Vắng nhiều nhất</option><option value="name">Tên A–Z</option></select>')}</div>
         <div class="hint">Số lỗi lấy từ báo cáo hàng ngày. Vắng nghỉ, thái độ làm việc và sáng kiến do bạn nhập ở từng nhân viên (bấm ▸ để mở) và được lưu vào tab THEO_DOI của Google Sheet nhân viên. Bấm vào ảnh/📷 để cập nhật ảnh nhân viên.</div></div>
       <div id="qxEmList"></div>`);
     return true;
@@ -459,11 +459,11 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const all = csvRows(text), hi = all.findIndex(r => r.some(x => /^id$|^ma nv|^ma so/.test(nrm(x).trim())) && r.some(x => /ho va ten|ho ten/.test(nrm(x))));
     if (hi < 0) throw new Error('Không thấy dòng tiêu đề (cần cột ID và HỌ VÀ TÊN)');
     const head = all[hi].map(x => nrm(x).trim()), col = re => head.findIndex(x => re.test(x));
-    const c = { id: col(/^id$|^ma nv|^ma so/), name: col(/ho va ten|ho ten/), sex: col(/gioi tinh/), birth: col(/nam sinh|ngay sinh/), addr: col(/dia chi|que quan/), phone: col(/dien thoai|sdt/), join: col(/ngay vao/), shift: col(/^ca$|^ca lam|^ca /), att: col(/thai do/), ini: col(/sang kien/), title: col(/chuc danh|chuc vu/), photo: col(/hinh anh|^anh$|photo/) };
+    const c = { id: col(/^id$|^ma nv|^ma so/), name: col(/ho va ten|ho ten/), sex: col(/gioi tinh/), birth: col(/nam sinh|ngay sinh/), addr: col(/dia chi|que quan/), phone: col(/dien thoai|sdt/), join: col(/ngay vao/), shift: col(/^ca$|^ca lam|^ca /), att: col(/thai do/), ini: col(/sang kien/), title: col(/chuc danh|chuc vu|^vi tri|position|^title|job/), area: col(/khu vuc|bo phan|^area|quan ly|^vung/), photo: col(/hinh anh|^anh$|photo/) };
     const out = {};
     all.slice(hi + 1).forEach(r => {
       const v = i => i >= 0 ? String(r[i] || '').trim() : '', id = v(c.id); if (!id) return;
-      out[id] = { name: v(c.name), sex: v(c.sex), birth: v(c.birth), addr: v(c.addr), phone: v(c.phone), join: v(c.join), shift: v(c.shift), att: v(c.att), ini: v(c.ini), title: v(c.title), photo: v(c.photo) };
+      out[id] = { name: v(c.name), sex: v(c.sex), birth: v(c.birth), addr: v(c.addr), phone: v(c.phone), join: v(c.join), shift: v(c.shift), att: v(c.att), ini: v(c.ini), title: v(c.title), area: v(c.area), photo: v(c.photo) };
     });
     if (!Object.keys(out).length) throw new Error('Không có dòng nhân viên hợp lệ');
     return out;
@@ -478,15 +478,15 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const i = g('qxEmpInfo'); if (i) i.textContent = Object.keys(EMPS).length ? `Đang dùng danh sách Sheet: ${Object.keys(EMPS).length} nhân viên` : 'Chưa có dữ liệu nhân viên từ Sheet';
     renderEMSoft();
   }
-  const ttype = t => { const x = nrm(t); return /team ?lead|leader|^tl$/.test(x) ? 'tl' : /jumper/.test(x) ? 'jp' : /pool/.test(x) ? 'pg' : 'ot'; };
+  const ttype = t => { const x = nrm(t); return /team ?lead|leader|^tl$/.test(x) ? 'tl' : /jumper/.test(x) ? 'jp' : /pool/.test(x) ? 'pg' : /operator|^op$|cong nhan/.test(x) ? 'op' : 'ot'; };
   const roster = () => { const m = new Map(); G.emps().forEach(e => m.set(String(e.id), { shift: e.shift || '', title: e.title || e.role || '' })); Object.entries(EMPS).forEach(([id, s]) => { const o = m.get(id) || {}; m.set(id, { shift: s.shift || o.shift || '', title: s.title || o.title || '' }); }); return [...m.entries()].map(([id, o]) => ({ id, shift: o.shift, title: o.title })); };
   function renderEmSum() {
     const b = g('qxEmSum'); if (!b) return;
-    const R = roster(), by = {}, tot = { n: 0, tl: 0, jp: 0, pg: 0, ot: 0 };
-    R.forEach(r => { const k = shLabel(r.shift), o = by[k] || (by[k] = { n: 0, tl: 0, jp: 0, pg: 0, ot: 0 }), t = ttype(r.title); o.n++; o[t]++; tot.n++; tot[t]++; });
+    const R = roster(), by = {}, tot = { n: 0, tl: 0, jp: 0, pg: 0, op: 0, ot: 0 };
+    R.forEach(r => { const k = shLabel(r.shift), o = by[k] || (by[k] = { n: 0, tl: 0, jp: 0, pg: 0, op: 0, ot: 0 }), t = ttype(r.title); o.n++; o[t]++; tot.n++; tot[t]++; });
     const keys = Object.keys(by).sort(), hasOt = tot.ot > 0;
-    const row = (lab, o, cls) => `<tr class="${cls || ''}"><td>${esc(lab)}</td><td>${f(o.n)}</td><td>${f(o.tl)}</td><td>${f(o.jp)}</td><td>${f(o.pg)}</td>${hasOt ? `<td>${f(o.ot)}</td>` : ''}</tr>`;
-    b.innerHTML = `<div class="qx-tbw"><table class="qx-tb"><thead><tr><th></th><th>Tổng</th><th>Team Lead</th><th>Jumper</th><th>Poolgroup</th>${hasOt ? '<th>Khác</th>' : ''}</tr></thead><tbody>${keys.map(k => row(k, by[k])).join('')}${row('Tổng cộng', tot, 'sum')}</tbody></table></div>`;
+    const row = (lab, o, cls) => `<tr class="${cls || ''}"><td>${esc(lab)}</td><td>${f(o.n)}</td><td>${f(o.tl)}</td><td>${f(o.jp)}</td><td>${f(o.pg)}</td><td>${f(o.op)}</td>${hasOt ? `<td>${f(o.ot)}</td>` : ''}</tr>`;
+    b.innerHTML = `<div class="qx-tbw"><table class="qx-tb"><thead><tr><th></th><th>Tổng</th><th>Team Lead</th><th>Jumper</th><th>Poolgroup</th><th>Operator</th>${hasOt ? '<th>Khác</th>' : ''}</tr></thead><tbody>${keys.map(k => row(k, by[k])).join('')}${row('Tổng cộng', tot, 'sum')}</tbody></table></div>`;
     const s = g('qxEmSrc'); if (s) s.textContent = Object.keys(EMPS).length ? `Lấy từ Google Sheets (${Object.keys(EMPS).length} người). Sửa trên Sheet, app tự cập nhật sau vài phút hoặc bấm nút bên dưới.` : 'Chưa có danh sách từ Google Sheets, đang dùng danh sách nhân viên có sẵn trong app';
   }
   const photoUrl = u => { u = String(u || '').trim(); if (!u) return ''; const m = /drive\.google|docs\.google/.test(u) && (u.match(/[?&]id=([\w-]{10,})/) || u.match(/\/d\/([\w-]{10,})/)); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; };
@@ -496,7 +496,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     if (s.phone) bits.push(`📞 <a href="tel:${esc(s.phone)}" style="color:#0a6b3d;font-weight:700">${esc(s.phone)}</a>`);
     return bits.length ? `<div class="qx-pc-info">${bits.join(' · ')}</div>` : '';
   };
-  let openEmp = '';
+  let openEmp = '', emLim = 5, emObs = null; const EM_STEP = 5, phSeen = new Set(); // phSeen: ảnh vừa cập nhật trong phiên, luôn hiện
   function empStats(year, line) {
     const m = new Map();
     const get = (id0, nm) => {
@@ -539,8 +539,8 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
 .qx-tbw{overflow-x:auto}.qx-tb{width:100%;border-collapse:collapse;font-size:13px}.qx-tb th{color:var(--muted);font-weight:600;font-size:11px;padding:6px 4px;text-align:center}.qx-tb td{padding:9px 4px;text-align:center;border-top:1px solid var(--line)}.qx-tb td:first-child,.qx-tb th:first-child{text-align:left;font-weight:700}.qx-tb tr.sum td{font-weight:800;color:#4fe0b0}
 .card.qx-pc{background:#fff;color:#16231d;border:0;border-radius:24px;padding:0 0 14px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35);position:relative}
 .qx-pc-top{height:78px;background:linear-gradient(135deg,#08994f,#19b86d);clip-path:polygon(0 0,100% 0,100% 38%,0 100%);position:relative}.qx-pc-top::after{content:"";position:absolute;right:-26px;top:-34px;width:120px;height:120px;border-radius:50%;background:#f7c928}
-.qx-pc-head{display:flex;gap:12px;align-items:flex-end;padding:0 16px;margin-top:-44px;position:relative}
-.qx-ph{position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:26px;border:4px solid #fff;background:#d9f2e4;box-shadow:0 6px 16px rgba(0,0,0,.25)}.qx-ph img{width:100%;height:100%;object-fit:cover;border-radius:22px;display:block}.qx-ph>span{display:grid;place-items:center;width:100%;height:100%;font-size:38px}
+.qx-pc-head{display:flex;gap:14px;align-items:flex-end;padding:0 16px;margin-top:-44px;position:relative}
+.qx-ph{position:relative;flex:0 0 auto;width:34%;min-width:112px;max-width:190px;aspect-ratio:3/4;border-radius:22px;border:4px solid #fff;background:#d9f2e4;box-shadow:0 6px 16px rgba(0,0,0,.25)}.qx-ph img{width:100%;height:100%;object-fit:cover;object-position:center 20%;border-radius:18px;display:block}.qx-ph>span{display:grid;place-items:center;width:100%;height:100%;font-size:38px}
 .qx-cam{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:#f7c928;border:3px solid #fff;display:grid;place-items:center;font-size:15px;cursor:pointer}
 .qx-pc-id{flex:1;min-width:0;padding-bottom:2px;cursor:pointer}.qx-pc-name{font-weight:800;font-size:18px;color:#10261b;line-height:1.2;overflow-wrap:anywhere}.qx-pc-sub{font-size:13px;color:#2f6b4d;font-weight:700;margin-top:2px}.qx-pc-tags{margin-top:6px}.qx-pc-tags span{display:inline-block;background:#e0f5ea;color:#0a6b3d;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;margin:0 6px 4px 0}
 .qx-pc-tg{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.92);color:#0a6b3d;border:0;font-size:14px;padding:0;z-index:2}
@@ -561,22 +561,31 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     renderEmSum();
     if (!g('emp')) return;
     const ys = g('qxEmY'); if (!ys.options.length) { const y = new Date().getFullYear(); ys.innerHTML = [y, y - 1, y - 2].map(v => `<option>${v}</option>`).join(''); }
+    const aa = g('qxEmA'), ars = [...new Set(Object.values(EMPS).map(e => e.area).filter(Boolean))].sort((a, b) => a.localeCompare(b, 'vi'));
+    if (aa && aa.options.length !== ars.length + 1) { const c = aa.value; aa.innerHTML = '<option value="">Tất cả khu vực</option>' + ars.map(s => `<option>${esc(s)}</option>`).join(''); aa.value = ars.includes(c) ? c : ''; }
     const ss = g('qxEmS'), shs = [...new Set(roster().map(e => e.shift).filter(Boolean))].sort();
     if (ss.options.length !== shs.length + 1) { const c = ss.value; ss.innerHTML = '<option value="">Tất cả ca</option>' + shs.map(s => `<option>${esc(s)}</option>`).join(''); ss.value = c; }
     const y = ys.value, q = nrm(g('qxEmQ').value.trim()), sh = ss.value, o = g('qxEmO').value;
-    let L = empStats(y, g('qxEmL').value).filter(x => (!sh || x.shift === sh) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
+    const ar = aa ? aa.value : '';
+    let L = empStats(y, '').filter(x => (!sh || x.shift === sh) && (!ar || (x.sx || {}).area === ar) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
     L.sort(o === 'abs' ? (a, b) => absDays(b.id, y) - absDays(a.id, y) || b.def - a.def : o === 'name' ? (a, b) => a.name.localeCompare(b.name, 'vi') : (a, b) => b.def - a.def || String(a.name).localeCompare(String(b.name), 'vi'));
-    const more = L.length > 60; L = L.slice(0, 60);
-    g('qxEmList').innerHTML = L.length ? L.map(x => {
-      const open = openEmp === x.id, s = x.sx || {}, ph = photoOf(x.id), ab = absDays(x.id, y), ini = trackOf(x.id, y).filter(r => r.type === T_INI).length;
+    const total = L.length, more = total > emLim; L = L.slice(0, emLim);
+    g('qxEmList').innerHTML = (L.length && !q && !ar ? '<div class="hint" style="margin:0 0 8px">Ảnh nhân viên chỉ tải khi bạn tìm tên/ID, chọn khu vực hoặc mở thẻ nhân viên (▸).</div>' : '') + (L.length ? L.map(x => {
+      const open = openEmp === x.id, s = x.sx || {}, ph = (q || ar || open || phSeen.has(x.id)) ? photoOf(x.id) : '', ab = absDays(x.id, y), ini = trackOf(x.id, y).filter(r => r.type === T_INI).length;
       return `<div class="card qx-pc" data-emp="${esc(x.id)}"><div class="qx-pc-top"></div>
       <button type="button" class="qx-pc-tg" data-em="toggle" aria-label="Mở / đóng">${open ? '▾' : '▸'}</button>
-      <div class="qx-pc-head"><div class="qx-ph">${ph ? `<img src="${esc(ph)}" alt="">` : '<span>👤</span>'}<label class="qx-cam" title="Cập nhật ảnh">📷<input type="file" accept="image/*" hidden data-emp-file></label></div>
-        <div class="qx-pc-id" data-em="toggle"><div class="qx-pc-name">${esc(x.name)}</div><div class="qx-pc-sub">${esc(s.title || 'Chưa có chức danh')}</div><div class="qx-pc-tags"><span>${esc(x.id)}</span>${x.shift ? `<span>${esc(shLabel(x.shift))}</span>` : ''}</div></div></div>
+      <div class="qx-pc-head"><div class="qx-ph">${ph ? `<img src="${esc(ph)}" alt="" loading="lazy" decoding="async">` : '<span>👤</span>'}<label class="qx-cam" title="Cập nhật ảnh">📷<input type="file" accept="image/*" hidden data-emp-file></label></div>
+        <div class="qx-pc-id" data-em="toggle"><div class="qx-pc-name">${esc(x.name)}</div><div class="qx-pc-sub">${esc(s.title || 'Chưa có chức danh')}</div><div class="qx-pc-tags"><span>${esc(x.id)}</span>${x.shift ? `<span>${esc(shLabel(x.shift))}</span>` : ''}${s.area ? `<span>${esc(s.area)}</span>` : ''}</div></div></div>
       ${infoHtml(x)}
       <div class="qx-pt-row"><div><span>Vắng năm ${esc(y)}</span><b>${f(ab)} ngày</b></div><div><span>Lỗi</span><b>${f(x.def)}</b></div><div><span>Sáng kiến</span><b>${f(ini)}</b></div></div>
       ${open ? `<div class="qx-pd">${detail(x, {}, y, {})}</div>` : ''}</div>`;
-    }).join('') + (more ? '<div class="hint">Chỉ hiện 60 người đầu, hãy dùng ô tìm kiếm.</div>' : '') : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>';
+    }).join('') + (more ? `<button type="button" class="btn secondary" id="qxEmMore" style="min-height:44px;margin:4px 0 10px">Xem thêm (${total - emLim} người nữa)</button>` : '') : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>');
+    if (emObs) { emObs.disconnect(); emObs = null; }
+    const mb = g('qxEmMore');
+    if (mb) {
+      mb.addEventListener('click', () => { emLim += EM_STEP; renderEM(); });
+      if ('IntersectionObserver' in window) { emObs = new IntersectionObserver(en => { if (en.some(t => t.isIntersecting)) { emObs.disconnect(); emObs = null; emLim += EM_STEP; renderEM(); } }, { rootMargin: '0px 0px 120px 0px' }); emObs.observe(mb); }
+    }
   }
   function detail(x, nt, y, ev) {
     const rows = trackOf(x.id, y).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.updated || 0) - (a.updated || 0));
@@ -607,7 +616,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   document.addEventListener('change', async e => {
     const i = e.target.closest('[data-emp-file]'); if (!i || !i.files[0]) return;
     const id = i.closest('[data-emp]').dataset.emp;
-    try { const out = await shrink(i.files[0]); put('empphoto', { id, emp: id, dataUrl: out, url: '', by: G.me() }); toast(eurl() ? '⌛ Đang lưu ảnh lên Sheet…' : '💾 Đã lưu ảnh trên máy (chưa có link Apps Script nhân viên)'); renderEM(); }
+    try { const out = await shrink(i.files[0]); phSeen.add(id); put('empphoto', { id, emp: id, dataUrl: out, url: '', by: G.me() }); toast(eurl() ? '⌛ Đang lưu ảnh lên Sheet…' : '💾 Đã lưu ảnh trên máy (chưa có link Apps Script nhân viên)'); renderEM(); }
     catch (er) { toast('❌ Không đọc được ảnh này'); }
     i.value = '';
   });
@@ -948,7 +957,8 @@ body.locked #qxBell,body.locked #qxBellPanel,body.locked #qxBellPop{display:none
     g('qxHoDate').value = today(); g('qxHoBy').value = G.me();
     g('qxHoSave').addEventListener('click', saveHO); g('qxTkSave').addEventListener('click', saveTK);
     g('qxHoF').addEventListener('change', renderHO); g('qxTkF').addEventListener('change', renderTK);
-    ['qxEmY', 'qxEmS', 'qxEmO', 'qxEmL'].forEach(i => g(i).addEventListener('change', renderEM)); g('qxEmQ').addEventListener('input', renderEM);
+    const emRe = () => { emLim = 5; renderEM(); };
+    ['qxEmY', 'qxEmS', 'qxEmO', 'qxEmA'].forEach(i => g(i).addEventListener('change', emRe)); g('qxEmQ').addEventListener('input', emRe);
     setupSide(); buildNav(); setupQuick(); setupBell(); mountCat(); mountSettings(); mountUsl(); mountPerf();
     if (typeof window.showPage === 'function' && !window.showPage._qx) {
       const sp = window.showPage;
