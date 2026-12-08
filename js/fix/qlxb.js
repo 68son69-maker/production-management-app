@@ -3,6 +3,7 @@
 (function qlxb() {
   // >>> DÁN LINK APPS SCRIPT (kết thúc bằng /exec) VÀO ĐÂY MỘT LẦN: Bàn giao ca, Giao việc, Điểm chú ý sẽ tự đồng bộ cho MỌI tài khoản, không cần cấu hình từng máy.
   const QLXB_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbwSRnBWDeSzQOrIjiEXZOVZU4stQO7mC_ltM95R_7CA76B_CuMVEyLQ7TM3_cegXrs2-Q/exec';
+  const EMPAPI_URL_DEFAULT = ''; // >>> DÁN LINK APPS SCRIPT CỦA FILE SHEET NHÂN VIÊN (/exec) VÀO ĐÂY: lưu ảnh nhân viên + theo dõi vắng / thái độ / sáng kiến
   const QLXB_TOKEN_DEFAULT = ''; // chỉ điền nếu trong Apps Script bạn có đặt TOKEN
   const SEED_HN = {"BM4O050":[["Q","Kiểm tra giắc tựa tay trước khi đóng ghế."],["Q","Dây đi qua khớp gập dễ bị kẹp — kiểm tra chiều dài dư."],["B","Nghe tiếng “tách” khi cắm giắc."]],"BM4O055":[["N","Giắc túi khí: không bấm cos lại, kiểm tra khóa giắc 100%."],["Q","Không để dây túi khí lẫn với dây loa / đèn."],["Q","Đối chiếu đúng FPNR BM4O055 và BM4O056 theo vị trí trái / phải."]],"BM4O060":[["Q","Kiểm tra chiều dây đèn cửa, tránh kéo căng khi đóng cửa."],["Q","Đối chiếu FPNR BM4O060 / BM4O061 đúng bên."],["B","Thử sáng đèn sau khi lắp."]],"BM4O070":[["Q","Dây PHUD mảnh — không kéo, không gập góc nhọn."],["Q","Kiểm tra giắc hiển thị trước khi lắp taplo."],["B","Bọc chống xước cho đầu giắc."]],"BM4O090":[["Q","Giắc cảm biến nhỏ — bấm cos đúng cữ, kiểm tra lực kéo."],["Q","Không để dây cảm biến chạm nguồn nhiệt."],["B","Dán nhãn nhánh cảm biến trước khi đóng gói."]],"BM4O110":[["Q","Kiểm tra cực + / − của loa, sai cực gây rè tiếng."],["Q","Giắc loa phải nghe tiếng “tách”."],["B","Dây loa không đi chung bó với dây nguồn lớn."]],"BM4O080":[["Q","Đối chiếu FPNR BM4O080 / BM4O081 theo vị trí."],["Q","Dây taplo nhiều nhánh — tách nhánh trước khi lắp."],["B","Kiểm tra bọc chống ồn trước khi đóng taplo."]],"BM4O120":[["Q","Dây cản trước đi ngoài khoang — kiểm tra bọc chống nước, chống mài."],["Q","Kiểm tra giắc cảm biến / đèn trên cản trước."],["B","Chiều dài dư vừa đủ để tháo cản khi bảo dưỡng."]],"BM4O130":[["Q","Kiểm tra bọc chống nước cho dây cản sau."],["Q","Giắc đèn / cảm biến cản sau phải khóa chắc."],["B","Không để dây chạm mép kim loại sắc."]],"BM4O240":[["Q","Bó dây frontend lớn — tách nhánh theo bản vẽ trước khi lắp."],["Q","Kiểm tra màu dây và chiều dài từng nhánh."],["B","Cố định bó dây, tránh cọ vào khung."]],"BM4O230":[["N","Kiểm tra giắc taplo: đủ pin, nghe tiếng “tách”, không cong chân."],["Q","Đối chiếu bảng màu dây theo rev mới — dây cùng tông dễ nhầm."],["Q","Đo chiều dài nhánh đồng hồ trước khi bọc."]],"BM4O360":[["Q","Dây trần xe dài — đo chiều dài, tránh dư dây gây võng trần."],["Q","Kiểm tra giắc đèn trần và loa trần theo từng FPNR BM4O360–BM4O367."],["B","Bọc chống ồn đúng vị trí trước khi đóng trần."]],"BM4O020":[["Q","Dây ghế sau đi qua khớp gập — kiểm tra không bị kẹp khi gập ghế."],["Q","Đối chiếu FPNR BM4O020 / BM4O021 đúng bên."],["B","Kiểm tra giắc sưởi ghế (nếu có) trước khi đóng gói."]],"BM4O030":[["Q","Dây ghế tài xế nhiều chức năng — tách nhánh chỉnh điện, sưởi, túi khí."],["N","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["N","Giắc túi khí ghế: kiểm tra khóa 100%, không bấm cos lại."]],"BM4O040":[["N","Đối chiếu FPNR BM4O040–BM4O043 với BOM BM4O340–BM4O351, tránh nhầm ghế tài."],["Q","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["B","Kiểm tra giắc sưởi / cảm biến ghế trước khi đóng gói."]],"BM4O140":[["Q","Dây bảng điều khiển trung tâm đi sát cần số — kiểm tra không bị kẹp."],["Q","Kiểm tra giắc USB / sạc / nút bấm trung tâm."],["B","Bọc chống ồn đúng vị trí."]],"BM4O190":[["Q","Dây cửa đi qua ống cao su bản lề — kiểm tra bọc chống nước."],["Q","Kiểm tra giắc kính, khóa, loa cửa sau bên phải."],["Q","Đối chiếu FPNR BM4O190 / BM4O191, tránh nhầm cửa trái."]],"BM4O180":[["Q","Dây cửa đi qua ống cao su bản lề — kiểm tra bọc chống nước."],["Q","Kiểm tra giắc kính, khóa, loa cửa sau bên trái."],["Q","Đối chiếu FPNR BM4O180 / BM4O181, tránh nhầm cửa phải."]],"BM4O250":[["Q","Kiểm tra dây cửa: kính, gương, khóa, loa — đủ nhánh theo FPNR BM4O250–BM4O253."],["N","Kiểm tra cos cửa tài xế: bấm đúng cữ, kéo thử không tuột."],["Q","Bọc chống nước tại ống cao su bản lề, không để nước vào giắc."]],"BM4O260":[["Q","Kiểm tra dây cửa: kính, gương, khóa, loa."],["Q","Kiểm tra cos: bấm đúng cữ, kéo thử không tuột."],["Q","Bọc chống nước tại ống cao su bản lề."]],"BM4O340":[["N","Đối chiếu FPNR BM4O040–BM4O043 với BOM BM4O340–BM4O351, tránh nhầm ghế tài."],["Q","Kiểm tra chiều dài dây đủ cho ray trượt ghế."],["B","Kiểm tra giắc sưởi / cảm biến ghế trước khi đóng gói."]]};
   const SEED_CAT = {"BM4O050":["Adapter","ADAPTER MAL","Kết nối tựa tay hàng ghế sau"],"BM4O055":["Adapter","ADAPTER AIRBAG","Túi khí hàng ghế sau"],"BM4O060":["Adapter","ADAPTER LIGHT CARPET RIGHT","Đèn chiếu sáng cửa hông xe"],"BM4O070":["Adapter","ADAPTER PHUD","Bảng thông số hiển thị trên kính chắn gió"],"BM4O090":["Adapter","ADAPTER SOLARSENSOR","Kết nối cảm biến nhiệt độ, độ ẩm"],"BM4O110":["Adapter","ADAPTER AUDIO","Kết nối với loa"],"BM4O080":["Adapter","ADAPTER TOPPERPAD","Tính năng trong khoang taplo"],"BM4O120":["Khác","FRONT BUMPER","Cản trước"],"BM4O130":["Khác","REAR BUMPER","Cản sau"],"BM4O240":["Khác","FRONTEND","Dây điện trước khoang taplo"],"BM4O230":["Khác","COCKPIT","Táp lô"],"BM4O360":["Khác","DACH AUDIO","Trần xe"],"BM4O020":["Ghế","REAR SEAT","Ghế sau"],"BM4O030":["Ghế","SEAT L (DRIVER SEAT)","Ghế tài xế"],"BM4O040":["Ghế","SEAT R (PASSENGER SEAT)","Ghế hành khách"],"BM4O140":["Khác","CENTER CONSOLE","Bảng điều khiển trung tâm (giữa ghế tài và ghế hành khách)"],"BM4O190":["Cửa","REAR DOOR PASSENGER","Cửa sau bên phải"],"BM4O180":["Cửa","REAR DOOR DRIVER","Cửa sau bên trái"],"BM4O250":["Cửa","DRIVER DOOR","Cửa tài xế"],"BM4O260":["Cửa","PASSENGER DOOR","Cửa hành khách"],"BM4O340":["Ghế","SEAT R (PASSENGER SEAT)","Ghế hành khách"]}; // ma: [nhom, ten Anh, ten Viet]
@@ -43,7 +44,7 @@
   } catch (e) { console.error('[QLXB] phan quyen', e); }
 
   /* ---------- Du lieu: luu may + dong bo Apps Script (neu co) ---------- */
-  const COLS = ['handover', 'task', 'empnote', 'hnote'];
+  const COLS = ['handover', 'task', 'empnote', 'hnote', 'emptrack', 'empphoto'];
   let db = load('pm_qlxb_v1', {}); COLS.forEach(c => { db[c] = db[c] || {}; });
   let pend = load('pm_qlxb_pend', []);
   let CFGJ = {};
@@ -53,32 +54,49 @@
   function put(c, rec) { rec.id = rec.id || uid(); rec.updated = Date.now(); db[c][rec.id] = rec; mark(c, rec.id); save(); sync(); return rec; }
   function del(c, id) { if (!db[c][id]) return; db[c][id] = { id, deleted: true, updated: Date.now() }; mark(c, id); save(); sync(); }
   const url = () => ls('pm_qlxb_url') || CFGJ.qlxbUrl || QLXB_URL_DEFAULT;
+  const eurl = () => ls('pm_qlxb_eurl') || CFGJ.qlxbEmpApi || EMPAPI_URL_DEFAULT;
+  const apiOf = c => (c === 'emptrack' || c === 'empphoto') ? eurl() : url();
   const tok = () => ls('pm_qlxb_token') || CFGJ.qlxbToken || CFGJ.token || QLXB_TOKEN_DEFAULT;
   function setSync(t, bad) { document.querySelectorAll('.qx-sync').forEach(e => { e.textContent = t; e.style.color = bad ? '#ffd88a' : '#91e3c4'; }); }
   let syncing = false;
   async function sync() {
-    if (!url()) { setSync('💾 Chỉ lưu trên máy này — vào Cài đặt → “Đồng bộ Bàn giao ca / Giao việc”, dán link Apps Script (/exec)', true); return; }
+    if (!url() && !eurl()) { setSync('💾 Chỉ lưu trên máy này — vào Cài đặt → “Đồng bộ Bàn giao ca / Giao việc”, dán link Apps Script (/exec)', true); return; }
     if (syncing || !navigator.onLine) return;
     syncing = true;
     try {
+      const keep = []; // mục chưa có link đồng bộ tương ứng: giữ lại, gửi sau
       while (pend.length) {
-        const p = pend[0], rec = db[p.c][p.i];
-        if (p.c === 'empnote') { pend.shift(); continue; } // đánh giá nhân viên chỉ lưu trên máy Admin, không đẩy lên Sheet
-        const r = await fetch(url(), { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: tok(), op: 'upsert', collection: p.c, id: p.i, updated: rec ? rec.updated : Date.now(), data: rec }) }).then(x => x.json());
-        if (!r.ok) throw new Error(r.error || 'Máy chủ từ chối');
-        pend.shift(); save();
+        const p = pend.shift();
+        if (p.c === 'empnote') continue; // đánh giá cũ chỉ lưu trên máy Admin
+        const base = apiOf(p.c), rec = db[p.c][p.i];
+        if (!base) { keep.push(p); continue; }
+        let r;
+        try {
+          r = await fetch(base, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ token: tok(), op: 'upsert', collection: p.c, id: p.i, updated: rec ? rec.updated : Date.now(), data: rec }) }).then(x => x.json());
+          if (!r.ok) throw new Error(r.error || 'Máy chủ từ chối');
+        } catch (e) { pend = [p, ...pend, ...keep]; save(); throw e; }
+        if (p.c === 'empphoto' && r.url && rec && db.empphoto[p.i] && db.empphoto[p.i].updated === rec.updated) { // ảnh đã lên Drive: bỏ bản nặng, giữ link
+          db.empphoto[p.i] = { ...db.empphoto[p.i], dataUrl: '', url: r.url };
+          if (typeof EMPS !== 'undefined' && EMPS[p.i]) { EMPS[p.i].photo = r.url; lsSet('pm_qlxb_emp', JSON.stringify(EMPS)); }
+        }
+        save();
       }
-      const since = Math.max(0, Number(ls('pm_qlxb_since') || 0) - 60000);
-      const j = await fetch(url() + '?mode=list&token=' + encodeURIComponent(tok()) + '&since=' + since, { cache: 'no-store' }).then(x => x.json());
-      if (!j.ok) throw new Error(j.error || 'Không tải được');
-      let mx = Number(ls('pm_qlxb_since') || 0);
-      (j.items || []).forEach(it => {
-        mx = Math.max(mx, it.updated || 0);
-        if (!db[it.collection] || it.collection === 'empnote') return;
-        const cur = db[it.collection][it.id];
-        if (!cur || (it.updated || 0) > (cur.updated || 0)) db[it.collection][it.id] = it.data;
-      });
-      lsSet('pm_qlxb_since', String(mx)); save();
+      pend = keep; save();
+      const pull = async (base, key) => {
+        const since = Math.max(0, Number(ls(key) || 0) - 60000);
+        const j = await fetch(base + '?mode=list&token=' + encodeURIComponent(tok()) + '&since=' + since, { cache: 'no-store' }).then(x => x.json());
+        if (!j.ok) throw new Error(j.error || 'Không tải được');
+        let mx = Number(ls(key) || 0);
+        (j.items || []).forEach(it => {
+          mx = Math.max(mx, it.updated || 0);
+          if (!db[it.collection] || it.collection === 'empnote') return;
+          const cur = db[it.collection][it.id];
+          if (!cur || (it.updated || 0) > (cur.updated || 0)) db[it.collection][it.id] = it.data;
+        });
+        lsSet(key, String(mx)); save();
+      };
+      if (url()) await pull(url(), 'pm_qlxb_since');
+      if (eurl()) await pull(eurl(), 'pm_qlxb_since_e');
       setSync('✔ Đã đồng bộ ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }));
       renderAll();
     } catch (e) { setSync('⚠️ Chưa đồng bộ được: ' + (e.message || 'lỗi mạng') + ' (dữ liệu vẫn lưu trên máy)', true); }
@@ -125,10 +143,10 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
         <button class="btn" id="qxTkSave" type="button">Giao việc</button><div class="msg" id="qxTkMsg"></div></div>
       <div class="card tc t-list"><h2>Danh sách công việc</h2>${F('Hiển thị', '<select id="qxTkF"><option value="mine">Việc của tôi (chưa xong)</option><option value="open">Tất cả chưa xong</option><option value="all">Tất cả</option></select>')}<div id="qxTkList"></div></div>`);
     sec('emp', '👷 Quản lý nhân viên', 'Lỗi, hiệu suất, điểm mạnh và đánh giá cuối năm', `
-      <div class="card tc t-sum"><h2>Tổng nhân viên</h2><div id="qxEmSum"></div><p class="hint" id="qxEmSrc" style="margin:6px 0 0"></p></div>
+      <div class="card tc t-sum"><h2>Tổng nhân viên</h2><div id="qxEmSum"></div><p class="hint" id="qxEmSrc" style="margin:6px 0 0"></p><button class="btn secondary" id="qxEmReload" type="button" style="min-height:40px;margin-top:8px">↻ Cập nhật từ Sheet</button></div>
       <div class="card tc t-sum"><h2>Bộ lọc</h2><div class="row2">${F('Năm', '<select id="qxEmY"></select>')}${F('Ca', '<select id="qxEmS"><option value="">Tất cả ca</option></select>')}
-        ${F('Tìm tên / ID', '<input id="qxEmQ" type="search" autocomplete="off">')}${F('Line', '<select id="qxEmL"><option value="">Tất cả (EAP + USL)</option><option>EAP</option><option>USL</option></select>')}${F('Sắp xếp', '<select id="qxEmO"><option value="def">Nhiều lỗi nhất</option><option value="eff">Hiệu suất cao nhất</option><option value="name">Tên A–Z</option></select>')}</div>
-        <div class="hint">Lỗi và hiệu suất lấy từ báo cáo hàng ngày (lỗi của cả EAP và USL đều tính theo người gây lỗi; sản lượng và hiệu suất cá nhân chỉ có với EAP vì USL tính theo cả chuyền). Điểm mạnh, ghi chép và đánh giá do bạn nhập thêm.</div></div>
+        ${F('Tìm tên / ID', '<input id="qxEmQ" type="search" autocomplete="off">')}${F('Line', '<select id="qxEmL"><option value="">Tất cả (EAP + USL)</option><option>EAP</option><option>USL</option></select>')}${F('Sắp xếp', '<select id="qxEmO"><option value="def">Nhiều lỗi nhất</option><option value="abs">Vắng nhiều nhất</option><option value="name">Tên A–Z</option></select>')}</div>
+        <div class="hint">Số lỗi lấy từ báo cáo hàng ngày. Vắng nghỉ, thái độ làm việc và sáng kiến do bạn nhập ở từng nhân viên (bấm ▸ để mở) và được lưu vào tab THEO_DOI của Google Sheet nhân viên. Bấm vào ảnh/📷 để cập nhật ảnh nhân viên.</div></div>
       <div id="qxEmList"></div>`);
     return true;
   }
@@ -329,6 +347,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const a = g('qxSyncUrl'); if (a && !a.value) a.value = url();
     const t = g('qxSyncTok'); if (t && !t.value) t.value = ls('pm_qlxb_token');
     const e = g('qxEmpUrl'); if (e && !e.value) e.value = EURL();
+    const e2 = g('qxEmpApi'); if (e2 && !e2.value) e2.value = eurl();
   }
   function mountSettings() {
     const dbp = g('database'); if (!dbp || g('qxSetCard')) return;
@@ -343,7 +362,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       ${F('Link Apps Script (/exec)', '<input id="qxSyncUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec">')}${F('Mã bảo vệ (token) — để trống nếu script không đặt', '<input id="qxSyncTok" type="text" autocomplete="off">')}<button class="btn secondary" id="qxSyncSave" type="button">Lưu &amp; đồng bộ ngay</button><div class="msg" id="qxSyncMsg" role="status"></div>`;
     const c3 = document.createElement('div'); c3.className = 'card tc t-set'; c3.id = 'qxSetCard3';
     c3.innerHTML = `<h2>Nhân viên mở rộng (trang Quản lý nhân viên)</h2><p class="hint">Cột: <b>STT, ID, HỌ VÀ TÊN, GIỚI TÍNH, NĂM SINH, ĐỊA CHỈ, SỐ ĐIỆN THOẠI, NGÀY VÀO CÔNG TY</b>. Thêm cột <b>CA</b> (A / B…), <b>THÁI ĐỘ LÀM VIỆC</b>, <b>SÁNG KIẾN</b> nếu muốn hiện thêm. Xuất bản dạng CSV rồi dán link vào đây (đã điền sẵn link hiện tại).</p>
-      ${F('Link CSV nhân viên', '<input id="qxEmpUrl" type="url">')}<button class="btn secondary" id="qxEmpSave" type="button">Lưu &amp; đồng bộ nhân viên</button><div class="msg" id="qxEmpMsg" role="status"></div><p class="hint" id="qxEmpInfo"></p>`;
+      ${F('Link CSV nhân viên', '<input id="qxEmpUrl" type="url">')}${F('Link Apps Script của file nhân viên (/exec) — lưu ảnh &amp; theo dõi', '<input id="qxEmpApi" type="url" placeholder="https://script.google.com/macros/s/.../exec">')}<button class="btn secondary" id="qxEmpSave" type="button">Lưu &amp; đồng bộ nhân viên</button><div class="msg" id="qxEmpMsg" role="status"></div><p class="hint" id="qxEmpInfo"></p>`;
     c.after(c2); c2.after(c3);
     fillSet();
     g('qxSyncSave').addEventListener('click', () => {
@@ -351,7 +370,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       const m = g('qxSyncMsg'); m.classList.toggle('err', !url()); m.textContent = url() ? '✅ Đã lưu. Đang đồng bộ — xem trạng thái ở đầu trang Bàn giao ca.' : '❌ Chưa nhập link Apps Script';
       sync();
     });
-    g('qxEmpSave').addEventListener('click', () => { lsSet('pm_qlxb_emp_url', g('qxEmpUrl').value.trim()); loadEmpSheet(true); });
+    g('qxEmpSave').addEventListener('click', () => { lsSet('pm_qlxb_emp_url', g('qxEmpUrl').value.trim()); lsSet('pm_qlxb_eurl', g('qxEmpApi').value.trim()); lsSet('pm_qlxb_since_e', '0'); loadEmpSheet(true); sync(); });
   }
 
   /* ---------- Ban giao ca ---------- */
@@ -440,11 +459,11 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const all = csvRows(text), hi = all.findIndex(r => r.some(x => /^id$|^ma nv|^ma so/.test(nrm(x).trim())) && r.some(x => /ho va ten|ho ten/.test(nrm(x))));
     if (hi < 0) throw new Error('Không thấy dòng tiêu đề (cần cột ID và HỌ VÀ TÊN)');
     const head = all[hi].map(x => nrm(x).trim()), col = re => head.findIndex(x => re.test(x));
-    const c = { id: col(/^id$|^ma nv|^ma so/), name: col(/ho va ten|ho ten/), sex: col(/gioi tinh/), birth: col(/nam sinh|ngay sinh/), addr: col(/dia chi|que quan/), phone: col(/dien thoai|sdt/), join: col(/ngay vao/), shift: col(/^ca$|^ca lam|^ca /), att: col(/thai do/), ini: col(/sang kien/) };
+    const c = { id: col(/^id$|^ma nv|^ma so/), name: col(/ho va ten|ho ten/), sex: col(/gioi tinh/), birth: col(/nam sinh|ngay sinh/), addr: col(/dia chi|que quan/), phone: col(/dien thoai|sdt/), join: col(/ngay vao/), shift: col(/^ca$|^ca lam|^ca /), att: col(/thai do/), ini: col(/sang kien/), title: col(/chuc danh|chuc vu/), photo: col(/hinh anh|^anh$|photo/) };
     const out = {};
     all.slice(hi + 1).forEach(r => {
       const v = i => i >= 0 ? String(r[i] || '').trim() : '', id = v(c.id); if (!id) return;
-      out[id] = { name: v(c.name), sex: v(c.sex), birth: v(c.birth), addr: v(c.addr), phone: v(c.phone), join: v(c.join), shift: v(c.shift), att: v(c.att), ini: v(c.ini) };
+      out[id] = { name: v(c.name), sex: v(c.sex), birth: v(c.birth), addr: v(c.addr), phone: v(c.phone), join: v(c.join), shift: v(c.shift), att: v(c.att), ini: v(c.ini), title: v(c.title), photo: v(c.photo) };
     });
     if (!Object.keys(out).length) throw new Error('Không có dòng nhân viên hợp lệ');
     return out;
@@ -457,22 +476,26 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       say(`✅ Đã đồng bộ ${Object.keys(EMPS).length} nhân viên từ Google Sheets`);
     } catch (e) { say('❌ ' + (e.message || 'Không tải được') + '. Kiểm tra link CSV đã xuất bản.', true); }
     const i = g('qxEmpInfo'); if (i) i.textContent = Object.keys(EMPS).length ? `Đang dùng danh sách Sheet: ${Object.keys(EMPS).length} nhân viên` : 'Chưa có dữ liệu nhân viên từ Sheet';
-    renderEM();
+    renderEMSoft();
   }
-  const roster = () => { const m = new Map(); G.emps().forEach(e => m.set(String(e.id), e.shift || '')); Object.entries(EMPS).forEach(([id, s]) => m.set(id, s.shift || m.get(id) || '')); return [...m.entries()].map(([id, shift]) => ({ id, shift })); };
+  const ttype = t => { const x = nrm(t); return /team ?lead|leader|^tl$/.test(x) ? 'tl' : /jumper/.test(x) ? 'jp' : /pool/.test(x) ? 'pg' : 'ot'; };
+  const roster = () => { const m = new Map(); G.emps().forEach(e => m.set(String(e.id), { shift: e.shift || '', title: e.title || e.role || '' })); Object.entries(EMPS).forEach(([id, s]) => { const o = m.get(id) || {}; m.set(id, { shift: s.shift || o.shift || '', title: s.title || o.title || '' }); }); return [...m.entries()].map(([id, o]) => ({ id, shift: o.shift, title: o.title })); };
   function renderEmSum() {
     const b = g('qxEmSum'); if (!b) return;
-    const R = roster(), cnt = {}; R.forEach(r => { const k = shLabel(r.shift); cnt[k] = (cnt[k] || 0) + 1; });
-    b.innerHTML = `<div class="qx-k"><div><span>Tổng nhân viên</span><b>${f(R.length)}</b></div>${Object.keys(cnt).sort().map(k => `<div><span>${esc(k)}</span><b>${f(cnt[k])} người</b></div>`).join('')}</div>`;
-    const s = g('qxEmSrc'); if (s) s.textContent = Object.keys(EMPS).length ? `Danh sách lấy từ Google Sheets (${Object.keys(EMPS).length} người)` : 'Chưa có danh sách từ Google Sheets, đang dùng danh sách nhân viên có sẵn trong app';
+    const R = roster(), by = {}, tot = { n: 0, tl: 0, jp: 0, pg: 0, ot: 0 };
+    R.forEach(r => { const k = shLabel(r.shift), o = by[k] || (by[k] = { n: 0, tl: 0, jp: 0, pg: 0, ot: 0 }), t = ttype(r.title); o.n++; o[t]++; tot.n++; tot[t]++; });
+    const keys = Object.keys(by).sort(), hasOt = tot.ot > 0;
+    const row = (lab, o, cls) => `<tr class="${cls || ''}"><td>${esc(lab)}</td><td>${f(o.n)}</td><td>${f(o.tl)}</td><td>${f(o.jp)}</td><td>${f(o.pg)}</td>${hasOt ? `<td>${f(o.ot)}</td>` : ''}</tr>`;
+    b.innerHTML = `<div class="qx-tbw"><table class="qx-tb"><thead><tr><th></th><th>Tổng</th><th>Team Lead</th><th>Jumper</th><th>Poolgroup</th>${hasOt ? '<th>Khác</th>' : ''}</tr></thead><tbody>${keys.map(k => row(k, by[k])).join('')}${row('Tổng cộng', tot, 'sum')}</tbody></table></div>`;
+    const s = g('qxEmSrc'); if (s) s.textContent = Object.keys(EMPS).length ? `Lấy từ Google Sheets (${Object.keys(EMPS).length} người). Sửa trên Sheet, app tự cập nhật sau vài phút hoặc bấm nút bên dưới.` : 'Chưa có danh sách từ Google Sheets, đang dùng danh sách nhân viên có sẵn trong app';
   }
+  const photoUrl = u => { u = String(u || '').trim(); if (!u) return ''; const m = /drive\.google|docs\.google/.test(u) && (u.match(/[?&]id=([\w-]{10,})/) || u.match(/\/d\/([\w-]{10,})/)); return m ? 'https://drive.google.com/thumbnail?id=' + m[1] + '&sz=w400' : u; };
   const infoHtml = x => {
     const s = x.sx || {}, bits = [];
     if (s.birth) bits.push('🎂 ' + esc(s.birth)); if (s.sex) bits.push(esc(s.sex)); if (s.addr) bits.push('📍 ' + esc(s.addr));
-    if (s.phone) bits.push(`📞 <a href="tel:${esc(s.phone)}" style="color:#7fb8ff">${esc(s.phone)}</a>`);
-    return bits.length ? `<div class="hint" style="margin:4px 0 0">${bits.join(' · ')}</div>` : '';
+    if (s.phone) bits.push(`📞 <a href="tel:${esc(s.phone)}" style="color:#0a6b3d;font-weight:700">${esc(s.phone)}</a>`);
+    return bits.length ? `<div class="qx-pc-info">${bits.join(' · ')}</div>` : '';
   };
-  const attHtml = x => { const s = x.sx || {}; return `<div class="hint" style="margin:0 0 8px;color:#e5eefc">${s.join ? 'Ngày vào công ty: ' + esc(s.join) + '<br>' : ''}<b>Thái độ làm việc:</b> ${esc(s.att) || '—'}<br><b>Sáng kiến:</b> ${esc(s.ini) || '—'}</div>${s.att || s.ini ? '' : '<div class="hint" style="margin:0 0 8px">Thêm cột “THÁI ĐỘ LÀM VIỆC” và “SÁNG KIẾN” (và “CA”) vào Google Sheet nhân viên để hiện ở đây.</div>'}`; };
   let openEmp = '';
   function empStats(year, line) {
     const m = new Map();
@@ -512,6 +535,28 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       `Xếp loại: ${ev.s ? stars(ev.s) + ' ' + SC[ev.s] : 'chưa chấm'}${ev.c ? ' — ' + ev.c : ''}`].join('\n');
   }
   const lineTxt = x => Object.keys(x.bl).length ? `<div class="hint" style="margin:0 0 4px">Lỗi theo line: ${Object.entries(x.bl).map(([l, q]) => `<b>${esc(l)}</b> ${f(q)}`).join(' · ')}</div>` : '';
+  document.head.append(Object.assign(document.createElement('style'), { textContent: `
+.qx-tbw{overflow-x:auto}.qx-tb{width:100%;border-collapse:collapse;font-size:13px}.qx-tb th{color:var(--muted);font-weight:600;font-size:11px;padding:6px 4px;text-align:center}.qx-tb td{padding:9px 4px;text-align:center;border-top:1px solid var(--line)}.qx-tb td:first-child,.qx-tb th:first-child{text-align:left;font-weight:700}.qx-tb tr.sum td{font-weight:800;color:#4fe0b0}
+.card.qx-pc{background:#fff;color:#16231d;border:0;border-radius:24px;padding:0 0 14px;overflow:hidden;box-shadow:0 10px 28px rgba(0,0,0,.35);position:relative}
+.qx-pc-top{height:78px;background:linear-gradient(135deg,#08994f,#19b86d);clip-path:polygon(0 0,100% 0,100% 38%,0 100%);position:relative}.qx-pc-top::after{content:"";position:absolute;right:-26px;top:-34px;width:120px;height:120px;border-radius:50%;background:#f7c928}
+.qx-pc-head{display:flex;gap:12px;align-items:flex-end;padding:0 16px;margin-top:-44px;position:relative}
+.qx-ph{position:relative;flex:0 0 auto;width:92px;height:92px;border-radius:26px;border:4px solid #fff;background:#d9f2e4;box-shadow:0 6px 16px rgba(0,0,0,.25)}.qx-ph img{width:100%;height:100%;object-fit:cover;border-radius:22px;display:block}.qx-ph>span{display:grid;place-items:center;width:100%;height:100%;font-size:38px}
+.qx-cam{position:absolute;right:-8px;bottom:-8px;width:34px;height:34px;border-radius:50%;background:#f7c928;border:3px solid #fff;display:grid;place-items:center;font-size:15px;cursor:pointer}
+.qx-pc-id{flex:1;min-width:0;padding-bottom:2px;cursor:pointer}.qx-pc-name{font-weight:800;font-size:18px;color:#10261b;line-height:1.2;overflow-wrap:anywhere}.qx-pc-sub{font-size:13px;color:#2f6b4d;font-weight:700;margin-top:2px}.qx-pc-tags{margin-top:6px}.qx-pc-tags span{display:inline-block;background:#e0f5ea;color:#0a6b3d;border-radius:99px;padding:2px 10px;font-size:11px;font-weight:700;margin:0 6px 4px 0}
+.qx-pc-tg{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:12px;background:rgba(255,255,255,.92);color:#0a6b3d;border:0;font-size:14px;padding:0;z-index:2}
+.qx-pc-info{padding:10px 16px 0;font-size:13px;color:#3b4a43;line-height:1.4}
+.qx-pt-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:10px 14px 0}.qx-pt-row div{background:#e8f7ee;border-radius:14px;padding:8px 4px;text-align:center}.qx-pt-row span{display:block;font-size:11px;color:#3d7a5a}.qx-pt-row b{font-size:15px;color:#0d2a1c}
+.qx-pd{margin:12px 12px 0;padding:12px;background:#101b2c;border-radius:16px;color:#e5eefc}` }));
+  const T_ABS = 'Vắng nghỉ', T_ATT = 'Thái độ làm việc', T_INI = 'Sáng kiến';
+  const trackOf = (id, y) => list('emptrack').filter(r => String(r.emp) === String(id) && (!y || String(r.date).startsWith(String(y))));
+  const absDays = (id, y) => { const td = today(); return trackOf(id, y).filter(r => r.type === T_ABS && String(r.date) <= td).reduce((a, r) => a + (toNum(r.days) || 1), 0); };
+  const photoOf = id => { const p = db.empphoto[id]; if (p && !p.deleted && p.dataUrl) return p.dataUrl; return photoUrl((EMPS[id] || {}).photo) || (p && !p.deleted && p.url) || ''; };
+  // Không vẽ lại danh sách khi đang gõ dở trong form (đồng bộ nền chạy 30 giây/lần)
+  function renderEMSoft() {
+    const a = document.activeElement, box = g('qxEmList');
+    if (box && ((a && a.closest && a.closest('#qxEmList') && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) || [...box.querySelectorAll('[data-f="tx"]')].some(t => t.value.trim()))) return;
+    renderEM();
+  }
   function renderEM() {
     renderEmSum();
     if (!g('emp')) return;
@@ -520,43 +565,51 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     if (ss.options.length !== shs.length + 1) { const c = ss.value; ss.innerHTML = '<option value="">Tất cả ca</option>' + shs.map(s => `<option>${esc(s)}</option>`).join(''); ss.value = c; }
     const y = ys.value, q = nrm(g('qxEmQ').value.trim()), sh = ss.value, o = g('qxEmO').value;
     let L = empStats(y, g('qxEmL').value).filter(x => (!sh || x.shift === sh) && (!q || nrm(x.id + ' ' + x.name).includes(q)));
-    L.sort(o === 'eff' ? (a, b) => b.eff - a.eff : o === 'name' ? (a, b) => a.name.localeCompare(b.name, 'vi') : (a, b) => b.def - a.def || b.out - a.out);
+    L.sort(o === 'abs' ? (a, b) => absDays(b.id, y) - absDays(a.id, y) || b.def - a.def : o === 'name' ? (a, b) => a.name.localeCompare(b.name, 'vi') : (a, b) => b.def - a.def || String(a.name).localeCompare(String(b.name), 'vi'));
     const more = L.length > 60; L = L.slice(0, 60);
     g('qxEmList').innerHTML = L.length ? L.map(x => {
-      const nt = db.empnote[x.id] && !db.empnote[x.id].deleted ? db.empnote[x.id] : {}, a = autoNotes(x), open = openEmp === x.id, ev = (nt.ev || {})[y] || {};
-      return `<div class="card" data-emp="${esc(x.id)}"><div class="hrow" data-em="toggle" style="cursor:pointer"><b>${esc(x.name)} <span class="cdate">${esc(x.id)}${x.shift ? ' · ' + esc(x.shift) : ''}</span></b><span class="pill ${x.def ? 'wn' : 'ok'}">${ev.s ? stars(ev.s) : (open ? '▾' : '▸')}</span></div>
-      ${infoHtml(x)}<div class="qx-k"><div><span>Sản lượng</span><b>${f(x.out)}</b></div><div><span>Hiệu suất</span><b>${x.eff ? f(x.eff) + '%' : '—'}</b></div><div><span>Lỗi</span><b class="${x.def ? 'qx-b' : ''}">${f(x.def)}</b></div><div><span>PPM EAP</span><b>${x.out ? f(x.ppm) : '—'}</b></div></div>
-      ${lineTxt(x)}
-      ${a.good.map(t => `<div class="qx-n qx-g">✔ ${esc(t)}</div>`).join('')}${a.bad.map(t => `<div class="qx-n qx-b">✖ ${esc(t)}</div>`).join('')}
-      ${open ? detail(x, nt, y, ev) : ''}</div>`;
+      const open = openEmp === x.id, s = x.sx || {}, ph = photoOf(x.id), ab = absDays(x.id, y), ini = trackOf(x.id, y).filter(r => r.type === T_INI).length;
+      return `<div class="card qx-pc" data-emp="${esc(x.id)}"><div class="qx-pc-top"></div>
+      <button type="button" class="qx-pc-tg" data-em="toggle" aria-label="Mở / đóng">${open ? '▾' : '▸'}</button>
+      <div class="qx-pc-head"><div class="qx-ph">${ph ? `<img src="${esc(ph)}" alt="">` : '<span>👤</span>'}<label class="qx-cam" title="Cập nhật ảnh">📷<input type="file" accept="image/*" hidden data-emp-file></label></div>
+        <div class="qx-pc-id" data-em="toggle"><div class="qx-pc-name">${esc(x.name)}</div><div class="qx-pc-sub">${esc(s.title || 'Chưa có chức danh')}</div><div class="qx-pc-tags"><span>${esc(x.id)}</span>${x.shift ? `<span>${esc(shLabel(x.shift))}</span>` : ''}</div></div></div>
+      ${infoHtml(x)}
+      <div class="qx-pt-row"><div><span>Vắng năm ${esc(y)}</span><b>${f(ab)} ngày</b></div><div><span>Lỗi</span><b>${f(x.def)}</b></div><div><span>Sáng kiến</span><b>${f(ini)}</b></div></div>
+      ${open ? `<div class="qx-pd">${detail(x, {}, y, {})}</div>` : ''}</div>`;
     }).join('') + (more ? '<div class="hint">Chỉ hiện 60 người đầu, hãy dùng ô tìm kiếm.</div>' : '') : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>';
   }
   function detail(x, nt, y, ev) {
+    const rows = trackOf(x.id, y).sort((a, b) => String(b.date).localeCompare(String(a.date)) || (b.updated || 0) - (a.updated || 0));
+    const sec = (t, ic, head) => { const L = rows.filter(r => r.type === t); return `<div style="margin:10px 0 4px"><b style="font-size:13px">${ic} ${t} ${head(L)}</b>${L.length ? L.slice(0, 10).map(r => `<div class="hint" style="margin:3px 0;color:#e5eefc">${fmtD(r.date)}${t === T_ABS ? ' · ' + f(toNum(r.days) || 1) + ' ngày' : ''} — ${esc(r.text || '')} <a href="#" data-em="trkdel" data-id="${esc(r.id)}" style="color:#ff9ca2">xóa</a></div>`).join('') : '<div class="hint">Chưa có.</div>'}</div>`; };
     const errs = Object.entries(x.types).sort((a, b) => b[1] - a[1]);
-    return `<div class="qx-det">${attHtml(x)}<b style="font-size:13px">Lỗi theo mã</b>${errs.length ? errs.map(([c, q]) => { const gd = guideFor(c); return `<div class="hint" style="margin:4px 0">${esc(c)} ${esc(G.dname(c))} ×${f(q)}${gd ? `<br><span style="color:#e5eefc">→ ${esc(gd[3])}</span>` : ''}</div>`; }).join('') : '<div class="hint">Không có lỗi trong năm này.</div>'}
-      ${F('Điểm mạnh (do bạn nhập)', `<textarea data-f="strengths">${esc(nt.strengths || '')}</textarea>`)}${F('Cần cải thiện', `<textarea data-f="weak">${esc(nt.weak || '')}</textarea>`)}
-      <div class="row2"><select data-f="k"><option value="g">＋ Việc tốt</option><option value="b">− Cần nhắc nhở</option></select><input data-f="lt" placeholder="Ghi chép nhanh…" style="min-height:48px"></div>
-      <button class="btn secondary" data-em="log" type="button" style="min-height:40px;margin:6px 0">Thêm ghi chép</button>
-      ${(nt.log || []).slice(-5).reverse().map(l => `<div class="hint" style="margin:3px 0;color:${l.k === 'g' ? '#4fe0b0' : '#ff9ca2'}">${fmtD(l.d)} ${l.k === 'g' ? '＋' : '−'} ${esc(l.t)}</div>`).join('')}
-      <b style="font-size:13px;display:block;margin-top:10px">Đánh giá cuối năm ${y}</b>
-      <div class="row2">${F('Xếp loại', `<select data-f="s"><option value="">Chưa chấm</option>${[5, 4, 3, 2, 1].map(n => `<option value="${n}"${ev.s === n ? ' selected' : ''}>${stars(n)} ${SC[n]}</option>`).join('')}</select>`)}${F('Nhận xét', `<input data-f="c" value="${esc(ev.c || '')}">`)}</div>
-      <div class="qx-acts"><button class="btn" data-em="save" type="button">Lưu</button><button class="btn secondary" data-em="copy" type="button">Sao chép bản đánh giá</button></div></div>`;
+    return `${sec(T_ABS, '🏖', () => `— ${f(absDays(x.id, y))} ngày từ đầu năm`)}${sec(T_ATT, '🙂', L => `(${L.length})`)}${sec(T_INI, '💡', L => `(${L.length})`)}
+      <div class="qx-det"><b style="font-size:13px">➕ Nhập theo dõi mới</b>
+        <div class="row2">${F('Loại', `<select data-f="tt"><option>${T_ABS}</option><option>${T_ATT}</option><option>${T_INI}</option></select>`)}${F('Ngày', `<input type="date" data-f="td" value="${today()}">`)}</div>
+        ${F('Số ngày vắng (chỉ dùng khi chọn Vắng nghỉ)', '<input type="number" data-f="tn" min="0.5" step="0.5" value="1" inputmode="decimal">')}
+        ${F('Lý do / nội dung', '<textarea data-f="tx" placeholder="Ví dụ: nghỉ ốm có giấy bác sĩ / đề xuất cải tiến khay đầu nối…"></textarea>')}
+        <button class="btn" data-em="trk" type="button">Lưu &amp; đẩy lên Sheet</button><div class="msg err qx-trkmsg"></div></div>
+      ${errs.length ? `<div class="qx-det"><b style="font-size:13px">Lỗi theo mã</b>${errs.map(([c, q]) => `<div class="hint" style="margin:4px 0">${esc(c)} ${esc(G.dname(c))} ×${f(q)}</div>`).join('')}</div>` : ''}`;
   }
-  document.addEventListener('click', async e => {
+  document.addEventListener('click', e => {
     const b = e.target.closest('[data-em]'); if (!b) return;
-    const card = b.closest('[data-emp]'), id = card.dataset.emp, y = g('qxEmY').value;
+    e.preventDefault();
+    const card = b.closest('[data-emp]'); if (!card) return;
+    const id = card.dataset.emp, y = g('qxEmY').value;
     if (b.dataset.em === 'toggle') { openEmp = openEmp === id ? '' : id; renderEM(); return; }
-    const rec = { ...(db.empnote[id] && !db.empnote[id].deleted ? db.empnote[id] : { id }), id };
-    const v = k => card.querySelector(`[data-f="${k}"]`).value;
-    rec.strengths = v('strengths').trim(); rec.weak = v('weak').trim();
-    const s = Number(v('s')) || 0; rec.ev = { ...(rec.ev || {}), [y]: { s, c: v('c').trim() } };
-    if (b.dataset.em === 'log') { const t = v('lt').trim(); if (!t) return; rec.log = [...(rec.log || []), { d: today(), k: v('k'), t }]; }
-    if (b.dataset.em === 'copy') {
-      const x = empStats(y).find(z => z.id === id), txt = summary(x, rec, y);
-      try { await navigator.clipboard.writeText(txt); } catch (er) { const ta = document.createElement('textarea'); ta.value = txt; document.body.append(ta); ta.select(); document.execCommand('copy'); ta.remove(); }
-      b.textContent = '✔ Đã sao chép'; setTimeout(() => { b.textContent = 'Sao chép bản đánh giá'; }, 1800); return;
+    if (b.dataset.em === 'trkdel') { if (confirm('Xóa dòng theo dõi này?')) { del('emptrack', b.dataset.id); renderEM(); } return; }
+    if (b.dataset.em === 'trk') {
+      const v = k => card.querySelector(`[data-f="${k}"]`).value, tx = v('tx').trim(), m = card.querySelector('.qx-trkmsg'), tp = v('tt');
+      if (!tx) { m.textContent = '❌ Nhập lý do / nội dung'; return; }
+      put('emptrack', { emp: id, name: (EMPS[id] || {}).name || (card.querySelector('.qx-pc-name') || {}).textContent || id, type: tp, date: v('td') || today(), days: tp === T_ABS ? (toNum(v('tn')) || 1) : '', text: tx, by: G.me() });
+      toast(eurl() ? '✅ Đã lưu, đang đẩy lên Sheet' : '💾 Đã lưu trên máy (chưa có link Apps Script nhân viên nên chưa lên Sheet)'); renderEM();
     }
-    put('empnote', rec); renderEM();
+  });
+  document.addEventListener('change', async e => {
+    const i = e.target.closest('[data-emp-file]'); if (!i || !i.files[0]) return;
+    const id = i.closest('[data-emp]').dataset.emp;
+    try { const out = await shrink(i.files[0]); put('empphoto', { id, emp: id, dataUrl: out, url: '', by: G.me() }); toast(eurl() ? '⌛ Đang lưu ảnh lên Sheet…' : '💾 Đã lưu ảnh trên máy (chưa có link Apps Script nhân viên)'); renderEM(); }
+    catch (er) { toast('❌ Không đọc được ảnh này'); }
+    i.value = '';
   });
 
   /* ---------- Sidebar + thanh dieu huong ---------- */
@@ -889,7 +942,7 @@ body.locked #qxBell,body.locked #qxBellPanel,body.locked #qxBellPop{display:none
   }
 
   /* ---------- Noi dung & khoi chay ---------- */
-  function renderAll() { renderHO(); renderTK(); renderEM(); renderSide(); annotate(); renderCat(); }
+  function renderAll() { renderHO(); renderTK(); renderEMSoft(); renderSide(); annotate(); renderCat(); }
   function init() {
     if (!mount()) return;
     g('qxHoDate').value = today(); g('qxHoBy').value = G.me();
@@ -909,8 +962,9 @@ body.locked #qxBell,body.locked #qxBellPanel,body.locked #qxBellPop{display:none
     }
     const hi = g('hInfo'); if (hi) new MutationObserver(annotate).observe(hi, { childList: true });
     fetch('./config.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : {}).then(j => { CFGJ = j || {}; sync(); if (g('qxNotesUrl') && !g('qxNotesUrl').value) g('qxNotesUrl').value = NURL(); fillSet(); if (NURL()) loadNotes(false); loadEmpSheet(false); }).catch(() => { sync(); if (NURL()) loadNotes(false); loadEmpSheet(false); });
-    setInterval(() => { if (!document.hidden) sync(); }, 30000); setInterval(() => { if (!document.hidden) loadEmpSheet(false); }, 600000);
-    window.addEventListener('online', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) sync(); });
+    setInterval(() => { if (!document.hidden) sync(); }, 30000); setInterval(() => { if (!document.hidden) loadEmpSheet(false); }, 120000);
+    window.addEventListener('online', sync); document.addEventListener('visibilitychange', () => { if (!document.hidden) { sync(); loadEmpSheet(false); } });
+    g('qxEmReload').addEventListener('click', () => { const b = g('qxEmReload'); b.textContent = '⌛ Đang tải…'; loadEmpSheet(false).then(() => { b.textContent = '✔ Đã cập nhật'; setTimeout(() => { b.textContent = '↻ Cập nhật từ Sheet'; }, 1500); }); sync(); });
     renderAll(); setSync(url() ? '⌛ Đang đồng bộ…' : '💾 Chỉ lưu trên máy này — vào Cài đặt → “Đồng bộ Bàn giao ca / Giao việc”, dán link Apps Script (/exec)', !url());
     console.log('[QLXB] da nap');
   }
