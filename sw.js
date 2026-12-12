@@ -1,10 +1,11 @@
-const CACHE = 'pm-v7';
+const CACHE = 'pm-v8';
 const ASSETS = [
   './','./index.html','./manifest.webmanifest',
   './css/style.css',
   './js/store.js','./js/core.js','./js/accounts.js','./js/auth-patch.js','./js/app.js',
   './js/fix/fix.js','./js/fix/series.js',
-  './xe/cut.webp','./xe/top.webp','./xe/left.webp','./xe/right.webp'
+  './xe/cut.webp','./xe/top.webp','./xe/left.webp','./xe/right.webp',
+  './icons/icon-192.png','./icons/icon-512.png','./icons/favicon-64.png','./icons/apple-touch-icon.png'
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)

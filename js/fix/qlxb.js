@@ -189,30 +189,31 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   function editForm(code, n) {
     const o = n || { l: 'Q', p: '', t: '', a: '', img: '' }, ov = n ? (n.id ? (n.ov || '') : n.k) : '';
     return `<div class="qx-edit hcard" data-code="${code}" data-id="${esc(o.id || '')}" data-ov="${esc(ov)}">
-      <div class="row2"><div class="field"><select data-ed-lv>${['Q', 'N', 'B'].map(k => `<option value="${k}"${o.l === k ? ' selected' : ''}>${LV[k][0]}</option>`).join('')}</select></div><div class="field"><input data-ed-pos placeholder="Vị trí (ví dụ X148*1S, M293*1B)" value="${esc(o.p || '')}"></div></div>
-      <div class="field"><label>Mô tả (hay làm sai gì)</label><textarea data-ed-tx placeholder="Mô tả điểm chú ý…" style="min-height:90px;font-size:15px">${esc(o.t || '')}</textarea></div>
-      <div class="field"><label>Hành động khắc phục / chú ý</label><textarea data-ed-ac placeholder="Cần làm thế nào để không sai…" style="min-height:90px;font-size:15px">${esc(o.a || '')}</textarea></div>
-      <div class="hint" style="margin:0 0 6px">Bôi đen một đoạn chữ (ở Mô tả hoặc Hành động) rồi bấm 🖍 để tô nổi bật.</div>
-      <div class="qx-acts"><button class="btn secondary" data-ed="hl" type="button">🖍 Tô nổi bật</button><label class="btn secondary" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 Chọn ảnh<input type="file" accept="image/*" hidden data-ed-file></label><button class="btn secondary" data-ed="url" type="button">🔗 Link ảnh</button></div>
+      <input type="hidden" data-ed-lv value="${esc(o.l || 'Q')}">
+      <div class="field"><label>Vị trí</label><input data-ed-pos placeholder="Ví dụ X148*1S, M293*1B" value="${esc(o.p || '')}"></div>
+      <div class="field"><label>Điểm chú ý (hiện phía trên hình)</label><textarea data-ed-tx placeholder="Mỗi ý một dòng, bắt đầu bằng dấu -" style="min-height:90px;font-size:15px">${esc(o.t || '')}</textarea></div>
+      <div class="field" style="margin-bottom:2px"><label>Hình ảnh điểm chú ý</label></div>
+      <div class="qx-acts"><label class="btn secondary" style="display:flex;align-items:center;justify-content:center;cursor:pointer">📷 Chọn / chụp ảnh<input type="file" accept="image/*" hidden data-ed-file></label><button class="btn secondary" data-ed="url" type="button">🔗 Dán link ảnh</button><button class="btn-del" data-ed="rmimg" type="button">Bỏ ảnh</button></div>
       <div class="qx-prev">${o.img ? `<img class="qx-img" src="${esc(o.img)}">` : ''}</div>
-      <div class="qx-acts"><button class="btn" data-ed="save" type="button">Lưu</button><button class="btn secondary" data-ed="cancel" type="button">Hủy</button><button class="btn-del" data-ed="rmimg" type="button">Bỏ ảnh</button></div><div class="msg err qx-edmsg"></div></div>`;
+      <div class="field"><label>Hành động khắc phục (hiện phía dưới hình)</label><textarea data-ed-ac placeholder="Cần làm thế nào để không sai…" style="min-height:90px;font-size:15px">${esc(o.a || '')}</textarea></div>
+      <div class="qx-acts"><button class="btn secondary" data-ed="hl" type="button">🖍 Tô nổi bật chữ đang bôi đen</button></div>
+      <div class="qx-acts"><button class="btn" data-ed="save" type="button">Lưu</button><button class="btn secondary" data-ed="cancel" type="button">Hủy</button></div><div class="msg err qx-edmsg"></div></div>`;
   }
+
   function noteInner(code) {
-    const notes = notesOf(code), ck = CK()[code] || {}, done = notes.filter(n => ck[n.k]).length, errs = topErr(code), can_ = G.can('report');
+    const notes = notesOf(code), errs = topErr(code), can_ = G.can('report');
     const errHtml = errs.length ? `<div style="margin-top:12px"><b style="font-size:13px">📊 Lỗi hay gặp ở bộ dây này (theo báo cáo)</b>${errs.map(([c, q]) => { const gd = guideFor(c);
       return `<div class="hcard" style="margin:6px 0"><div class="hrow"><b>${esc(c)} ${esc(G.dname(c))}</b><span class="pill er">×${f(q)}</span></div>${gd ? `<div class="hint" style="margin:6px 0 0"><span class="qx-g">✔ Làm đúng:</span> ${esc(gd[1])}<br><span class="qx-b">✖ Hay sai:</span> ${esc(gd[2])}<br><b>Khắc phục:</b> ${esc(gd[3])}</div>` : ''}</div>`; }).join('')}</div>` : '';
-    return `<div class="hrow"><b style="font-size:13px">⚠️ Điểm chú ý khi làm / hướng dẫn</b><span class="cdate qx-prog">${done}/${notes.length} mục đã hướng dẫn</span></div><div class="hint" style="margin:4px 0">Theo thứ tự STT. Tick từng mục khi đã hướng dẫn xong cho công nhân.</div>` +
-      (notes.length ? notes.map((n, ix) => `<label class="qx-n qx-ck" data-plain="${esc(plainT(n))}"><input type="checkbox" data-qx-ck="${esc(n.k)}"${ck[n.k] ? ' checked' : ''}><span class="pill ${LV[n.l][1]}">${LV[n.l][0]}</span><span class="qx-tx"><b class="qx-no">STT ${ix + 1}</b>${n.p ? ` <span class="qx-pos">📍 ${esc(n.p)}</span>` : ''}${n.t ? `<span class="qx-dsc">${fmtT(n.t)}</span>` : ''}${n.a ? `<span class="qx-act"><b>➜ Hành động khắc phục / chú ý:</b><br>${fmtT(n.a)}</span>` : ''}${n.img ? `<img class="qx-img" src="${esc(n.img)}" alt="Ảnh minh họa" data-qx-zoom>` : ''}${can_ ? `<span class="qx-tools"><a href="#" data-qx-edit="${esc(n.k)}">✏️ sửa</a>${G.admin() ? `<a href="#" data-qx-del="${esc(n.k)}" style="color:#ff9ca2">xóa</a>` : ''}</span>` : ''}</span></label>`).join('') : '<div class="hint">Chưa có điểm chú ý.</div>') +
-      `<div class="qx-acts"><button class="btn secondary" data-qx-reset type="button">↺ Người mới (bỏ tick)</button><button class="btn secondary" data-qx-copy type="button">📋 Sao chép phiếu hướng dẫn</button></div>${errHtml}` +
+    const bl = t => String(t || '').split('\n').map(l => l.trim()).filter(Boolean).map(l => /^[-•]\s*/.test(l) ? `<div class="qx-bl"><i></i><span>${fmtT(l.replace(/^[-•]\s*/, ''))}</span></div>` : `<div class="qx-pl">${fmtT(l)}</div>`).join('');
+    const card = (n, ix) => `<div class="qx-pt" data-plain="${esc(plainT(n))}"><div class="qx-pt-hd"><span class="qx-pn">${ix + 1}</span>${n.p ? `<span class="qx-pos">📍 ${esc(n.p)}</span>` : ''}${can_ ? `<span class="qx-tools"><a href="#" data-qx-edit="${esc(n.k)}">✏️ sửa</a>${G.admin() ? `<a href="#" data-qx-del="${esc(n.k)}" style="color:#ff9ca2">xóa</a>` : ''}</span>` : ''}</div>${n.t ? `<div class="qx-pt-tx">${bl(n.t)}</div>` : ''}${n.img ? `<img class="qx-pt-img" src="${esc(n.img)}" alt="Hình điểm chú ý" data-qx-zoom loading="lazy">` : (can_ ? '<div class="qx-pt-noimg">📷 Chưa có hình · bấm ✏️ sửa để thêm hình</div>' : '')}${n.a ? `<div class="qx-pt-ac"><div class="qx-pt-ach">💡 Hành động khắc phục / chú ý</div>${bl(n.a)}</div>` : ''}</div>`;
+    return `<div class="hrow"><b style="font-size:13px">⚠️ Điểm chú ý khi làm / hướng dẫn</b><span class="cdate">${notes.length} điểm</span></div>` +
+      (notes.length ? notes.map(card).join('') : '<div class="hint">Chưa có điểm chú ý.</div>') +
+      `<div class="qx-acts"><button class="btn secondary" data-qx-copy type="button">📋 Sao chép phiếu hướng dẫn</button></div>${errHtml}` +
       (can_ ? '<button class="btn secondary" data-qx-new type="button" style="min-height:40px;margin-top:10px">＋ Thêm điểm chú ý</button>' : '');
   }
-  function annotate() {
+  function annotate() { // bản đồ xe chỉ hiện vị trí lắp + chức năng; điểm chú ý xem ở Danh mục bên dưới
     const box = g('hInfo'); if (!box) return;
-    box.querySelectorAll('.hcard:not([data-qx])').forEach(card => {
-      card.dataset.qx = '1';
-      const code = (card.textContent.match(/BM4O\d{3}/) || [])[0]; if (!code) return;
-      card.insertAdjacentHTML('beforeend', `<div class="qx-note" data-code="${code}">${noteInner(code)}</div>`);
-    });
+    box.querySelectorAll('.qx-note').forEach(n => n.remove());
   }
   function zoom(src) {
     let z = g('qxLb');
@@ -220,16 +221,16 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     z.firstChild.src = src; z.style.display = 'flex';
   }
   // Thu nho anh de luu gon (va de dong bo duoc): toi da 640px, uu tien <= 38.000 ky tu
-  function shrink(file) {
+  function shrink(file, big) {
     return new Promise((res, rej) => {
       const u = URL.createObjectURL(file), im = new Image();
       im.onerror = () => { URL.revokeObjectURL(u); rej(new Error('anh')); };
       im.onload = () => {
-        URL.revokeObjectURL(u); let w = Math.min(640, im.naturalWidth), q = .7, out = '';
+        URL.revokeObjectURL(u); let w = Math.min(big ? 1100 : 640, im.naturalWidth), q = big ? .82 : .7, out = '', lim = big ? 380000 : 38000;
         for (let i = 0; i < 10; i++) {
           const h = Math.max(1, Math.round(im.naturalHeight * w / im.naturalWidth)), c = document.createElement('canvas'); c.width = w; c.height = h;
           c.getContext('2d').drawImage(im, 0, 0, w, h); out = c.toDataURL('image/jpeg', q);
-          if (out.length <= 38000) break; if (q > .4) q -= .1; else w = Math.round(w * .8);
+          if (out.length <= lim) break; if (q > .4) q -= .1; else w = Math.round(w * .8);
         }
         res(out);
       };
@@ -240,11 +241,11 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   document.addEventListener('click', async e => {
     const a = e.target.closest('[data-qx-new],[data-qx-edit],[data-qx-del],[data-qx-reset],[data-qx-copy],[data-qx-zoom],[data-ed]'); if (!a) return;
     e.preventDefault();
-    if (a.hasAttribute('data-qx-zoom')) { zoom(a.src); return; }
+    if (a.hasAttribute('data-qx-zoom')) { zoom(a.dataset.full || a.src); return; }
     const n = a.closest('.qx-note'); if (!n) return;
     const code = n.dataset.code;
     if (a.hasAttribute('data-qx-new')) { edImg = ''; edRow = null; a.outerHTML = editForm(code); return; }
-    if (a.hasAttribute('data-qx-edit')) { const nt = notesOf(code).find(x => x.k === a.dataset.qxEdit); if (nt) { edImg = nt.img || ''; edRow = nt.row ? { row: nt.row, t: nt.t, a: nt.a } : null; a.closest('.qx-ck').outerHTML = editForm(code, nt); } return; }
+    if (a.hasAttribute('data-qx-edit')) { const nt = notesOf(code).find(x => x.k === a.dataset.qxEdit); if (nt) { edImg = nt.img || ''; edRow = nt.row ? { row: nt.row, t: nt.t, a: nt.a } : null; a.closest('.qx-pt').outerHTML = editForm(code, nt); } return; }
     if (a.dataset.qxDel !== undefined) {
       const nt = notesOf(code).find(x => x.k === a.dataset.qxDel); if (!nt || !confirm('Xóa điểm chú ý này?')) return;
       if (HS()) {
@@ -254,10 +255,9 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
       if (nt.id && !nt.ov) del('hnote', nt.id); else put('hnote', nt.id ? { ...db.hnote[nt.id], hide: true } : { code, ov: nt.k, hide: true, by: G.me() });
       redoHarness(); return;
     }
-    if (a.hasAttribute('data-qx-reset')) { const all = CK(); all[code] = {}; lsSet('pm_qlxb_ck', JSON.stringify(all)); n.querySelectorAll('.qx-ck input').forEach(i => { i.checked = false; }); progTxt(n); return; }
     if (a.hasAttribute('data-qx-copy')) {
       const title = ((n.closest('.hcard') || n.closest('.qx-ov') || n).querySelector('b') || {}).textContent || code;
-      const rows = [...n.querySelectorAll('.qx-ck')].map((r, i) => `${i + 1}. [${r.querySelector('.pill').textContent}] ${r.dataset.plain}`);
+      const rows = [...n.querySelectorAll('.qx-pt')].map((r, i) => `${i + 1}. ${r.dataset.plain}`);
       await copyTxt(`PHIẾU HƯỚNG DẪN — ${title}\n${rows.join('\n') || '(chưa có điểm chú ý)'}`);
       const o = a.textContent; a.textContent = '✔ Đã sao chép'; setTimeout(() => { a.textContent = o; }, 1800); return;
     }
@@ -287,7 +287,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
   document.addEventListener('focusin', e => { const t = e.target.closest && e.target.closest('[data-ed-tx],[data-ed-ac]'); if (t) { const f = t.closest('.qx-edit'); if (f) f._ta = t; } });
   document.addEventListener('change', async e => {
     const i = e.target.closest('[data-ed-file]'); if (!i || !i.files[0]) return;
-    const fm = i.closest('.qx-edit'); try { edImg = await shrink(i.files[0]); prevImg(fm); } catch (er) { fm.querySelector('.qx-edmsg').textContent = '❌ Không đọc được ảnh này'; } i.value = '';
+    const fm = i.closest('.qx-edit'); try { edImg = await shrink(i.files[0], HS()); prevImg(fm); } catch (er) { fm.querySelector('.qx-edmsg').textContent = '❌ Không đọc được ảnh này'; } i.value = '';
   });
   document.addEventListener('change', e => {
     const i = e.target.closest('[data-qx-ck]'); if (!i) return;
@@ -346,14 +346,16 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     } catch (e) { say('❌ ' + (e.message || 'Không tải được') + '. Kiểm tra link CSV đã xuất bản.', true); }
     const i = g('qxNotesInfo'); if (i) i.textContent = Object.keys(SHEETN).length ? `Đang dùng dữ liệu Sheet cho ${Object.keys(SHEETN).length} bộ dây` : 'Chưa có dữ liệu Sheet, đang dùng dữ liệu có sẵn';
   }
-  const iconOf = (c, m) => {
-    const x = nrm(`${(m && m.en) || ''} ${(m && m.grp) || ''} ${c}`);
-    return /airbag/.test(x) ? '🛡️' : /audio|speaker|\bloa\b/.test(x) ? '🔊' : /seat|\bghe\b/.test(x) ? '💺' : /door|\bcua\b/.test(x) ? '🚪' : /cockpit|dash|taplo|miko/.test(x) ? '🎛️' : /bumper/.test(x) ? '🚙' : /frontend|front end/.test(x) ? '🚗' : /light|carpet|den\b/.test(x) ? '💡' : /phud|hud/.test(x) ? '🖥️' : /solar|sensor/.test(x) ? '☀️' : /topper/.test(x) ? '🧩' : /roof/.test(x) ? '🔊' : '🔌';
+  const photoKey = (c, m) => {
+    const x = nrm(`${(m && m.en) || ''} ${c}`);
+    return /airbag/.test(x) ? 'cut' : /phud/.test(x) ? 'phud' : /solar/.test(x) ? 'sola' : /audio|speaker/.test(x) ? 'loa' : /\bmal\b/.test(x) ? 'ketnoi' : /roof/.test(x) ? 'top' : /carpet|floor/.test(x) ? 'floor' : /rear.?seat/.test(x) ? 'seatB' : /seat/.test(x) ? (/\bvl\b/.test(x) ? 'seatL' : 'seatR') : /door/.test(x) ? (/passenger/.test(x) ? 'doorR' : 'doorL') : /cockpit|miko/.test(x) ? 'cockpit' : /topper/.test(x) ? 'dash' : /rear.?bumper/.test(x) ? 'rear' : /bumper|front/.test(x) ? 'front' : 'explode';
   };
+  const PFILE = { phud: 'PHUD', loa: 'loabmw' }; // tên file trong thư mục xe/ (chỉ dùng 1 thư mục ảnh xe)
+    const photoImg = (c, m, zm) => { const k = photoKey(c, m); return `<img src="xe/${PFILE[k] || k}.webp" alt="" loading="lazy" decoding="async"${zm ? ' data-qx-zoom' : ''} onerror="this.remove()">`; };
   function hovOf(code) {
     const m = meta(code), n = notesOf(code), ks = kidsOf(code), ln = lineOf(code);
     return `<div class="qx-ov qx-hov"><div class="qx-hov-bar"><button type="button" class="qx-hov-back" data-cat-close aria-label="Đóng">‹</button><div class="qx-hov-t"><b>${code} · ${esc(m.en || '')}</b>${m.vn ? `<small>${esc(m.vn)}</small>` : ''}</div></div>
-      <div class="qx-ov-body"><div class="qx-hov-ic">${iconOf(code, m)}</div><div class="qx-pc-name">${esc(m.en || code)}</div><div class="qx-pc-sub">${code}${m.vn ? ' · ' + esc(m.vn) : ''}</div>
+      <div class="qx-ov-body"><div class="qx-hov-ph">${photoImg(code, m, true)}</div><div class="qx-pc-name">${esc(m.en || code)}</div><div class="qx-pc-sub">${code}${m.vn ? ' · ' + esc(m.vn) : ''}</div>
       <div class="qx-pc-tags"><span>${esc(m.grp || 'Khác')}</span>${ln ? `<span>${esc(ln)}</span>` : ''}<span>${ks.length} FPNR con</span><span>${n.length ? n.length + ' điểm chú ý' : 'Chưa có điểm chú ý'}</span></div>
       ${m.loc ? `<div class="qx-pc-info" style="padding:10px 0 0">📍 ${esc(m.loc)}</div>` : ''}
       ${ks.length ? `<div class="qx-pc-info" style="padding:6px 0 0">FPNR con: ${ks.map(k => esc(k.fpnr)).join(' · ')}</div>` : ''}
@@ -385,10 +387,10 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     document.querySelectorAll('#qxHMode button').forEach(b => { b.classList.toggle('on', b.dataset.hm === hmode); b.textContent = `${b.dataset.hm} · ${cnt[b.dataset.hm]}`; });
     const L = all.filter(x => (q || noData || x.ln === hmode) && (!q || nrm(`${x.c} ${x.m.en} ${x.m.vn} ${x.m.grp}`).includes(q)) && (!fl || (fl === 'none' ? !x.n.length : x.n.some(n => n.l === fl))));
     const src = box.parentElement.querySelector('.qx-src'); if (src) src.textContent = HS() ? `Google Sheets · ${Object.values(SHEETN).filter(v => v.notes && v.notes.length).length}/${Object.keys(SHEETN).length} bộ dây đã có điểm chú ý` : Object.keys(SHEETN).length ? `Google Sheets (${Object.keys(SHEETN).length} bộ dây) + bổ sung` : 'Dữ liệu có sẵn + bổ sung';
-    const RA = [[1.2, 0.98, 1.1], [0.98, 1.2, 1.05]]; // tỉ lệ cao/rộng so le giữa 2 cột
+    const RA = [[1.3, 1.05, 1.2], [1.05, 1.3, 1.15]]; // tỉ lệ cao/rộng so le giữa 2 cột
     const tileH = (x, i) => {
-      const lv = x.n.some(n => n.l === 'N') ? 'n' : x.n.some(n => n.l === 'Q') ? 'q' : 'b', r = RA[i % 2][Math.floor(i / 2) % 3];
-      return `<div class="qx-tl qx-ht" data-cat-open="${x.c}" role="button" tabindex="0" style="aspect-ratio:1/${r}"><span class="qx-tl-ph">${iconOf(x.c, x.m)}</span><i class="qx-tl-badge ${x.n.length ? lv : 'z'}">${x.n.length ? '⚠ ' + x.n.length + ' điểm' : 'Chưa có'}</i><div class="qx-tl-info"><b>${x.c}</b><small>${esc(x.m.en || '')}</small></div></div>`;
+      const lv = 'q', r = RA[i % 2][Math.floor(i / 2) % 3];
+      return `<div class="qx-tl qx-ht" data-cat-open="${x.c}" role="button" tabindex="0" style="aspect-ratio:1/${r}"><span class="qx-hph">${photoImg(x.c, x.m)}</span><i class="qx-tl-badge ${x.n.length ? lv : 'z'}">${x.n.length ? '⚠ ' + x.n.length + ' điểm' : 'Chưa có'}</i><div class="qx-tl-info"><b>${x.c}</b><small>${esc(x.m.en || '')}</small></div></div>`;
     };
     box.innerHTML = L.length ? `<div class="hint" style="margin:0 0 8px">${L.length} bộ dây · chạm vào bộ dây để đọc điểm chú ý</div><div class="qx-mas"><div class="qx-mc">${L.filter((_, i) => i % 2 === 0).map((x, k) => tileH(x, k * 2)).join('')}</div><div class="qx-mc qx-mc2">${L.filter((_, i) => i % 2 === 1).map((x, k) => tileH(x, k * 2 + 1)).join('')}</div></div>` : '<div class="empty">Không tìm thấy bộ dây phù hợp</div>';
     renderHov();
@@ -398,7 +400,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     const c = document.createElement('div'); c.className = 'card tc t-har'; c.id = 'qxCat';
     c.innerHTML = `<h2>📚 Danh mục bộ dây &amp; điểm chú ý</h2><div class="qx-seg" id="qxHMode"><button type="button" data-hm="EAP">EAP</button><button type="button" data-hm="USL">USL</button></div><div class="field"><input id="qxCatQ" type="search" placeholder="Tìm mã BM4Oxxx, tên Anh, tên Việt…" autocomplete="off"></div>
       <div class="row2">${F('Lọc', '<select id="qxCatF"><option value="">Tất cả</option><option value="N">Có điểm Nguy hiểm</option><option value="Q">Có điểm Quan trọng</option><option value="none">Chưa có điểm chú ý</option></select>')}<div class="field"><label>Nguồn dữ liệu</label><div class="hint qx-src" style="margin:12px 0 0"></div></div></div><div id="qxCatList"></div>`;
-    const hd = hs.querySelector('.heading'); if (hd) hd.after(c); else hs.prepend(c);
+    const vc = hs.querySelector('.card.t-har:not(#qxCat)'), hd = hs.querySelector('.heading'); if (vc) vc.after(c); else if (hd) hd.after(c); else hs.prepend(c);
     g('qxCatQ').addEventListener('input', renderCat); g('qxCatF').addEventListener('change', renderCat);
     g('qxHMode').addEventListener('click', e => { const b = e.target.closest('[data-hm]'); if (b) { hmode = b.dataset.hm; lsSet('pm_qlxb_hmode', hmode); openCat = ''; renderCat(); } });
     c.addEventListener('click', e => {
@@ -689,6 +691,25 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
 .qx-hov-back{flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #3b5575;background:rgba(11,18,32,.78);color:#cfe2ff;font-size:24px;line-height:1;padding:0}
 .qx-hov-t{min-width:0}.qx-hov-t b{display:block;font-size:14px;color:#edf4ff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.qx-hov-t small{display:block;font-size:11px;color:#8fa3bd;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .qx-hov-ic{width:76px;height:76px;border-radius:22px;display:grid;place-items:center;font-size:40px;background:linear-gradient(145deg,#16263c,#111d2e);border:1px solid #263951;border-top:3px solid #4c9aff;margin:4px 0 10px}
+/* ảnh xe cho ô bộ dây */
+.qx-ht .qx-hph{position:absolute;inset:0;display:block;background:linear-gradient(#444851,#262932);overflow:hidden}
+.qx-ht .qx-hph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 35%}
+.qx-ht::after{background:linear-gradient(to top,rgba(11,18,32,.95),rgba(11,18,32,.55) 28%,rgba(11,18,32,0) 55%)}
+.qx-ht .qx-tl-info{left:12px;right:10px;bottom:9px}
+.qx-hov-ph{position:relative;width:100%;margin:4px 0 12px;border-radius:18px;overflow:hidden;background:linear-gradient(#444851,#262932);border:1px solid #263951;border-top:3px solid #4c9aff;min-height:90px}
+.qx-hov-ph img{display:block;width:100%;height:auto;max-height:340px;object-fit:contain;cursor:zoom-in}
+/* thẻ điểm chú ý: thông tin trên hình, hình giữa, hành động khắc phục dưới hình */
+.qx-pt{margin:12px 0;padding:12px;border-radius:16px;background:linear-gradient(160deg,#16263c,#111d2e);border:1px solid #263951;border-top:3px solid #f7c928}
+.qx-pt-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.qx-pn{display:inline-grid;place-items:center;min-width:30px;height:30px;padding:0 8px;border-radius:10px;background:#f7c928;color:#3a2a00;font-weight:800;font-size:16px}
+.qx-pt-hd .qx-tools{margin:0 0 0 auto;display:flex;gap:12px}.qx-pt-hd .qx-tools a{margin:0}
+.qx-pt-tx{font-size:15px;line-height:1.45;color:#edf4ff}
+.qx-bl{display:flex;gap:9px;margin:5px 0}.qx-bl i{flex:0 0 auto;width:9px;height:9px;margin-top:7px;border-radius:50%;background:#4c9aff}.qx-bl span{min-width:0;overflow-wrap:anywhere}.qx-pl{margin:5px 0}
+.qx-pt-img{display:block;width:100%;max-height:380px;object-fit:contain;background:#262932;border-radius:14px;border:1px solid #2f4868;margin:10px 0;cursor:zoom-in}
+.qx-pt-noimg{margin:10px 0;padding:18px 10px;text-align:center;font-size:12.5px;color:#8fa3bd;border:1px dashed #2f4868;border-radius:14px}
+.qx-pt-ac{margin-top:8px;padding:10px 12px;border-radius:14px;background:rgba(62,224,160,.09);border:1px solid rgba(62,224,160,.35);font-size:14.5px;line-height:1.45;color:#edf4ff}
+.qx-pt-ach{font-weight:800;color:#3ee0a0;margin-bottom:4px}
+.qx-prev .qx-img{width:100%;max-height:240px;object-fit:contain;background:#262932}
 /* bảng nhân viên cuộn + sơ đồ tổ chức */
 .qx-etw{max-height:min(68vh,620px);overflow:auto;border:1px solid #263951;border-radius:14px;background:#0f1a2b;-webkit-overflow-scrolling:touch}
 .qx-et{width:100%;border-collapse:collapse;font-size:13px}
@@ -741,7 +762,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
         <div class="qx-ov-body"><div class="qx-pc-name">${esc(x.name)}</div><div class="qx-pc-sub">${esc(s.title || 'Chưa có chức danh')}</div><div class="qx-pc-tags"><span>${esc(x.id)}</span>${x.shift ? `<span>${esc(shLabel(x.shift))}</span>` : ''}${s.area ? `<span>${esc(s.area)}</span>` : ''}</div>
         ${infoHtml(x).replace('class="qx-pc-info"', 'class="qx-pc-info" style="padding:10px 0 0"')}
         <div class="qx-pt-row" style="padding:10px 0 0"><div><span>Vắng năm ${esc(y)}</span><b>${f(ab)} ngày</b></div><div><span>Lỗi</span><b>${f(x.def)}</b></div><div><span>Sáng kiến</span><b>${f(ini)}</b></div></div>
-        <div class="qx-pd" style="margin:12px 0 0">${editForm(x)}</div>
+        <div class="qx-pd" style="margin:12px 0 0">${empEditForm(x)}</div>
         <div class="qx-pd" style="margin:12px 0 0">${detail(x, {}, y, {})}</div></div></div>`;
     };
     g('qxEmList').innerHTML = (L.length ? `<div class="hint" style="margin:0 0 6px">${total} nhân viên · lướt trong bảng để xem thêm</div><div class="qx-etw"><table class="qx-et"><thead><tr><th>Nhân viên</th><th>Chức danh</th><th>Lỗi</th><th>Vắng</th></tr></thead><tbody>${L.map(rowOf).join('')}</tbody></table></div>` : '<div class="card empty">Chưa có nhân viên (hãy đồng bộ danh sách nhân viên ở tab Cài đặt)</div>') +
@@ -749,7 +770,7 @@ body.locked #qxSide,body.locked #qxMask{display:none!important}#qxMask{position:
     if (emObs) { emObs.disconnect(); emObs = null; }
   }
   document.addEventListener('keydown', e => { if (e.key === 'Escape' && openEmp) { openEmp = ''; renderEM(); } });
-  function editForm(x) {
+  function empEditForm(x) {
     const s = x.sx || {}, seen = new Map();
     [...roster().map(r => r.shift), x.shift, 'A', 'B'].forEach(k => { if (k && !seen.has(shLabel(k))) seen.set(shLabel(k), k); });
     return `<b style="font-size:13px">✏️ Sửa thông tin (tự cập nhật lên Sheet)</b>
